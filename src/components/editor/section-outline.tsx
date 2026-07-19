@@ -1,0 +1,585 @@
+import { useMemo, useState, useRef } from "react"
+import { useDrag, useDrop } from "react-dnd"
+import { useResumeStore } from "@/store/resume-store"
+import { useAIAuditStore } from "@/store/ai-audit-store"
+import { getSectionCompletion, getSectionHint } from "@/lib/resume-scoring"
+import { cn } from "@/lib/utils"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import {
+  Check,
+  Circle,
+  FileText,
+  Sparkles,
+  ChevronRight,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  Award,
+  Building2,
+  School,
+  Wrench,
+  GripVertical,
+  type LucideIcon,
+} from "lucide-react"
+import type { ResumeSection } from "@/types/resume"
+
+/* ───────── DnD types ───────── */
+
+const SECTION_DND = "outline-section"
+const ITEM_DND_PREFIX = "outline-item-"
+
+/* ───────── 常量 ───────── */
+
+const SECTION_KIND_ICON: Record<string, LucideIcon> = {
+  basic: FileText,
+  experience: Briefcase,
+  project: Code2,
+  education: GraduationCap,
+  skill: Award,
+  custom: FileText,
+}
+
+const ITEM_ICON: Record<string, LucideIcon> = {
+  experience: Building2,
+  project: Code2,
+  education: School,
+  skill: Wrench,
+}
+
+/* ───────── 工具函数 ───────── */
+
+function getItemLabel(
+  sectionKind: string,
+  item: Record<string, unknown>,
+): { label: string; sublabel?: string } {
+  if (sectionKind === "experience") {
+    const company = (item.company as string) || ""
+    const role = (item.role as string) || ""
+    return {
+      label: company || role || "未命名经历",
+      sublabel: company && role ? role : undefined,
+    }
+  }
+  if (sectionKind === "education") {
+    const school = (item.school as string) || ""
+    const major = (item.major as string) || ""
+    return {
+      label: school || "未命名学校",
+      sublabel: major || undefined,
+    }
+  }
+  if (sectionKind === "project") {
+    return { label: (item.name as string) || "未命名项目" }
+  }
+  if (sectionKind === "skill") {
+    const cat = (item.category as string) || ""
+    const skillCount = ((item.items as string[]) || []).filter(Boolean).length
+    return {
+      label: cat || "未命名分类",
+      sublabel: skillCount > 0 ? `${skillCount} 项` : undefined,
+    }
+  }
+  return { label: "" }
+}
+
+function hasItems(section: unknown): boolean {
+  const sec = section as { kind: string; items?: unknown[] }
+  return (
+    (sec.kind === "experience" || sec.kind === "project" || sec.kind === "education" || sec.kind === "skill") &&
+    !!sec.items &&
+    sec.items.length > 0
+  )
+}
+
+function scrollTo(el: Element | null) {
+  if (!(el instanceof HTMLElement)) return
+  el.scrollIntoView({ behavior: "instant", block: "start" })
+  el.classList.add("ring-2", "ring-accent/50", "ring-offset-2", "ring-offset-background", "transition-all", "duration-300")
+  setTimeout(() => {
+    el.classList.remove("ring-2", "ring-accent/50", "ring-offset-2", "ring-offset-background")
+  }, 1400)
+}
+
+/* ───────── SectionDraggableRow ───────── */
+
+function SectionDraggableRow({
+  index,
+  section,
+  completion,
+  hint,
+  issueCount,
+  hasCritical,
+  isActive,
+  isExpanded,
+  showItems,
+  Icon,
+  status,
+  onToggle,
+  onJump,
+  children,
+}: {
+  index: number
+  section: ResumeSection
+  completion: number
+  hint: string
+  issueCount: number
+  hasCritical: boolean
+  isActive: boolean
+  isExpanded: boolean
+  showItems: boolean
+  Icon: LucideIcon
+  status: "done" | "empty" | "progress"
+  onToggle: () => void
+  onJump: () => void
+  children: React.ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const editResume = useResumeStore((s) => s.editResume)
+  const resume = useResumeStore((s) =>
+    s.resumes.find((r) => r.id === s.currentId),
+  )
+
+  const moveSection = (from: number, to: number) => {
+    if (!resume || from === to) return
+    const next = [...resume.sections]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    editResume({
+      ...resume,
+      sections: next,
+      meta: { ...resume.meta, updatedAt: new Date().toISOString() },
+    })
+  }
+
+  const [{ isDragging }, drag] = useDrag({
+    type: SECTION_DND,
+    item: { index, type: SECTION_DND },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  })
+
+  const [, drop] = useDrop({
+    accept: SECTION_DND,
+    hover: (dragged: { index: number; type: string }, monitor) => {
+      if (!ref.current) return
+      if (dragged.index === index) return
+      const rect = ref.current.getBoundingClientRect()
+      const midY = (rect.bottom - rect.top) / 2
+      const client = monitor.getClientOffset()
+      if (!client) return
+      const hoverY = client.y - rect.top
+      if (dragged.index < index && hoverY < midY) return
+      if (dragged.index > index && hoverY > midY) return
+      moveSection(dragged.index, index)
+      dragged.index = index
+    },
+  })
+
+  drag(drop(ref))
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "rounded-md transition-all",
+        isDragging && "opacity-40",
+      )}
+    >
+      {/* 板块标题行 */}
+      <div className="flex items-center gap-0.5">
+        <span
+          className="inline-flex items-center justify-center size-6 shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground/20 hover:text-muted-foreground/50 transition-colors"
+          title="拖拽排序"
+        >
+          <GripVertical className="size-3" />
+        </span>
+        <button
+          onClick={onToggle}
+          className={cn(
+            "relative flex-1 flex items-center gap-2 px-2 py-2 rounded-md text-left text-sm transition-all duration-150 group min-w-0",
+            isActive
+              ? "bg-accent/8 shadow-sm"
+              : "hover:bg-secondary/80",
+            hasCritical && "bg-destructive/4 hover:bg-destructive/8",
+          )}
+          title={hint}
+        >
+          {isActive && (
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full bg-accent" />
+          )}
+
+          {showItems ? (
+            <ChevronRight
+              className={cn(
+                "size-3.5 shrink-0 text-muted-foreground/40 transition-transform duration-200",
+                isExpanded && "rotate-90",
+              )}
+            />
+          ) : (
+            <div className={cn(
+              "size-3.5 shrink-0 rounded-full flex items-center justify-center",
+              status === "done" && "text-success",
+              status === "empty" && "text-muted-foreground/25",
+              status === "progress" && "text-accent",
+            )}>
+              {status === "done" ? (
+                <Check className="size-3" strokeWidth={3} />
+              ) : (
+                <Circle className={cn("size-3", status === "progress" && "fill-current")} />
+              )}
+            </div>
+          )}
+
+          <Icon className="size-3.5 shrink-0 text-muted-foreground/40" />
+
+          <span className={cn(
+            "flex-1 truncate min-w-0",
+            isActive ? "text-foreground font-medium" : "text-foreground/80",
+          )}>
+            {section.title}
+          </span>
+
+          <span className={cn(
+            "font-mono tabular-nums shrink-0",
+            completion >= 100 ? "text-success/60" : completion === 0 ? "text-muted-foreground/20" : "text-muted-foreground/40",
+          )}>
+            {completion}%
+          </span>
+
+          {issueCount > 0 && (
+            <span className={cn(
+              "font-mono font-semibold shrink-0 flex items-center justify-center min-w-[18px] h-[18px] rounded text-[10px] leading-none px-1",
+              hasCritical ? "bg-destructive/12 text-destructive" : "bg-accent/12 text-accent",
+            )}>
+              {issueCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* 子条目列表 */}
+      {children}
+    </div>
+  )
+}
+
+/* ───────── ItemDraggableRow ───────── */
+
+function ItemDraggableRow({
+  sectionIndex,
+  itemIndex,
+  kind,
+  label,
+  sublabel,
+  Icon,
+  onClick,
+}: {
+  sectionIndex: number
+  itemIndex: number
+  kind: string
+  label: string
+  sublabel?: string
+  Icon: LucideIcon
+  onClick: () => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const editResume = useResumeStore((s) => s.editResume)
+  const resume = useResumeStore((s) =>
+    s.resumes.find((r) => r.id === s.currentId),
+  )
+
+  const dndType = `${ITEM_DND_PREFIX}${sectionIndex}`
+
+  const moveItem = (from: number, to: number) => {
+    if (!resume || from === to) return
+    const section = resume.sections[sectionIndex]
+    if (!("items" in section)) return
+    const items = [...section.items]
+    const [moved] = items.splice(from, 1)
+    items.splice(to, 0, moved)
+    const nextSections = [...resume.sections]
+    nextSections[sectionIndex] = { ...section, items } as ResumeSection
+    editResume({
+      ...resume,
+      sections: nextSections,
+      meta: { ...resume.meta, updatedAt: new Date().toISOString() },
+    })
+  }
+
+  const [{ isDragging }, drag] = useDrag({
+    type: dndType,
+    item: { index: itemIndex, type: dndType },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  })
+
+  const [, drop] = useDrop({
+    accept: dndType,
+    hover: (dragged: { index: number; type: string }, monitor) => {
+      if (!ref.current) return
+      if (dragged.index === itemIndex) return
+      const rect = ref.current.getBoundingClientRect()
+      const midY = (rect.bottom - rect.top) / 2
+      const client = monitor.getClientOffset()
+      if (!client) return
+      const hoverY = client.y - rect.top
+      if (dragged.index < itemIndex && hoverY < midY) return
+      if (dragged.index > itemIndex && hoverY > midY) return
+      moveItem(dragged.index, itemIndex)
+      dragged.index = itemIndex
+    },
+  })
+
+  drag(drop(ref))
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "transition-all rounded-md",
+        isDragging && "opacity-40",
+      )}
+    >
+      <button
+        onClick={onClick}
+        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-left text-muted-foreground/60 hover:text-foreground hover:bg-secondary/60 transition-colors group"
+      >
+        <Icon className="size-3 shrink-0 text-muted-foreground/25 group-hover:text-muted-foreground/50" />
+        <span className="flex-1 truncate">{label}</span>
+        {sublabel && (
+          <span className="text-[10px] text-muted-foreground/30 truncate max-w-[90px]">
+            {sublabel}
+          </span>
+        )}
+      </button>
+    </div>
+  )
+}
+
+/* ───────── 主组件 ───────── */
+
+export function SectionOutline() {
+  const resume = useResumeStore((s) =>
+    s.resumes.find((r) => r.id === s.currentId) ?? null,
+  )
+  const auditIssues = useAIAuditStore((s) => s.issues)
+
+  const sections = resume?.sections ?? []
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set(
+    sections.map((_, i) => i),
+  ))
+
+  const toggleItems = (sectionIndex: number) => {
+    setExpandedItems((prev) => {
+      const next = new Set(prev)
+      if (next.has(sectionIndex)) next.delete(sectionIndex)
+      else next.add(sectionIndex)
+      return next
+    })
+  }
+
+  const jumpTo = (sectionIndex: number) => {
+    setActiveIndex(sectionIndex)
+    scrollTo(document.querySelector(`[data-section-index="${sectionIndex}"]`))
+  }
+
+  const jumpToItem = (sectionIndex: number, itemIndex: number) => {
+    setActiveIndex(sectionIndex)
+    scrollTo(
+      document.querySelector(
+        `[data-section-index="${sectionIndex}"] [data-item-index="${itemIndex}"]`,
+      ),
+    )
+  }
+
+  // 确保 sections 变化后更新展开状态
+  const sectionIndices = useMemo(() => sections.map((_, i) => i), [sections])
+
+  if (!resume) return null
+
+  return (
+    <div className="h-full flex flex-col bg-secondary/15 select-none text-xs">
+      {/* ═══ 基本信息概要 ═══ */}
+      <BasicInfoCard sections={sections} />
+
+      {/* ═══ 导航区域 ═══ */}
+      <ScrollArea className="flex-1">
+        <div className="py-2">
+          {sectionIndices.length > 0 && (
+            <ul className="space-y-0.5 px-1.5" role="listbox" aria-label="板块列表">
+              {sectionIndices.map((index) => {
+                const section = sections[index]
+                const completion = getSectionCompletion(resume!, index)
+                const hint = getSectionHint(resume!, index)
+                const issueCount = auditIssues.filter(
+                  (iss) => iss.sectionIndex === index,
+                ).length
+                const hasCritical = auditIssues.some(
+                  (iss) => iss.sectionIndex === index && iss.type === "critical",
+                )
+                const Icon = SECTION_KIND_ICON[section.kind] ?? FileText
+                const isActive = activeIndex === index
+
+                const status = completion >= 100 ? "done" : completion === 0 ? "empty" : "progress"
+                const showItems = hasItems(section)
+                const isExpanded = expandedItems.has(index)
+
+                return (
+                  <li key={`${section.kind}-${index}`} role="option" aria-selected={isActive}>
+                    <SectionDraggableRow
+                      index={index}
+                      section={section}
+                      completion={completion}
+                      hint={hint}
+                      issueCount={issueCount}
+                      hasCritical={hasCritical}
+                      isActive={isActive}
+                      isExpanded={isExpanded}
+                      showItems={showItems}
+                      Icon={Icon}
+                      status={status}
+                      onToggle={() => {
+                        if (showItems) toggleItems(index)
+                        else jumpTo(index)
+                      }}
+                      onJump={() => jumpTo(index)}
+                    >
+                      {/* 子条目列表 */}
+                      {showItems && (
+                        <div className={cn(
+                          "overflow-hidden transition-all duration-200 ease-out",
+                          isExpanded ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0",
+                        )}>
+                          <ul className="ml-7 space-y-0.5 mt-0.5 mb-0.5 border-l-2 border-border/25 pl-2">
+                            {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
+                              const { label, sublabel } = getItemLabel(section.kind, item)
+                              const ItemIcon = ITEM_ICON[section.kind] ?? FileText
+                              return (
+                                <li key={itemIdx}>
+                                  <ItemDraggableRow
+                                    sectionIndex={index}
+                                    itemIndex={itemIdx}
+                                    kind={section.kind}
+                                    label={label}
+                                    sublabel={sublabel}
+                                    Icon={ItemIcon}
+                                    onClick={() => jumpToItem(index, itemIdx)}
+                                  />
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                    </SectionDraggableRow>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          {/* AI 教练入口 */}
+          {sectionIndices.length > 0 && (
+            <>
+              <div className="mx-3.5 my-3 h-px bg-border/30" />
+              <div className="mx-2 px-3 py-2.5 rounded-lg bg-gradient-to-br from-accent/6 to-transparent border border-accent/12">
+                <div className="flex items-start gap-2">
+                  <div className="size-6 rounded-md bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <Sparkles className="size-3.5 text-accent" />
+                  </div>
+                  <div className="text-xs text-foreground/70 leading-relaxed">
+                    <span className="font-semibold text-foreground/85">AI 教练</span>
+                    <br />
+                    可对整份简历进行深度分析、针对性改写与优化建议。
+                    <span className="block mt-1 text-accent/80 font-medium">⌘. 打开</span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          <div className="h-3" />
+        </div>
+      </ScrollArea>
+      
+    </div>
+  )
+}
+
+/* ───────── 基本信息卡片 ───────── */
+
+function BasicInfoCard({ sections }: { sections: readonly import("@/types/resume").ResumeSection[] }) {
+  const basic = sections.find((s) => s.kind === "basic")
+  if (!basic || basic.kind !== "basic") return null
+
+  const { fields } = basic
+  const hasAny = fields.name || fields.title || fields.email || fields.phone || fields.location
+  if (!hasAny) return null
+
+  return (
+    <div className="px-3.5 py-2.5 border-b border-border/25 bg-background/20">
+      <div className="space-y-1.5">
+        {(fields.name || fields.title) && (
+          <div className="flex items-center gap-2 text-sm">
+            {fields.name && (
+              <span className="font-semibold text-foreground truncate" title={fields.name}>
+                {fields.name}
+              </span>
+            )}
+            {fields.title && (
+              <span className="text-muted-foreground truncate" title={fields.title}>
+                {fields.title}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          {fields.email && (
+            <span className="inline-flex items-center gap-1 truncate max-w-[160px]" title={fields.email}>
+              <svg className="size-3 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <rect x="2" y="4" width="20" height="16" rx="2" /><path d="M22 4L12 13 2 4" />
+              </svg>
+              {fields.email}
+            </span>
+          )}
+          {fields.phone && (
+            <span className="inline-flex items-center gap-1" title={fields.phone}>
+              <svg className="size-3 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
+              </svg>
+              {fields.phone}
+            </span>
+          )}
+          {fields.location && (
+            <span className="inline-flex items-center gap-1 truncate max-w-[120px]" title={fields.location}>
+              <svg className="size-3 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M12 2a8 8 0 00-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 00-8-8z" /><circle cx="12" cy="10" r="3" />
+              </svg>
+              {fields.location}
+            </span>
+          )}
+        </div>
+        {fields.links && fields.links.length > 0 && (
+          <div className="flex flex-wrap gap-2 text-[11px]">
+            {fields.links.slice(0, 2).map((link, i) => (
+              <span key={i} className="inline-flex items-center gap-1 text-accent/70 truncate max-w-[130px]" title={link.url}>
+                <svg className="size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                </svg>
+                {link.label || link.url}
+              </span>
+            ))}
+            {fields.links.length > 2 && (
+              <span className="text-muted-foreground/50">+{fields.links.length - 2}</span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default SectionOutline

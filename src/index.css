@@ -1,0 +1,266 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* === 基础 === */
+  --background: 40 20% 99%;
+  --foreground: 235 30% 10%;
+
+  /* === 卡片 / 浮层 === */
+  --card: 0 0% 100%;
+  --card-foreground: 235 30% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 235 30% 10%;
+
+  /* === 主色: 深墨蓝 (不像 purple 那样俗) === */
+  --primary: 235 50% 28%;
+  --primary-foreground: 40 20% 99%;
+
+  /* === 强调色: 暖琥珀金 (用于 CTA、高亮、AI) === */
+  --accent: 35 90% 58%;
+  --accent-foreground: 35 90% 12%;
+
+  /* === 副色 === */
+  --secondary: 235 15% 96%;
+  --secondary-foreground: 235 30% 20%;
+
+  /* === 中性 === */
+  --muted: 235 15% 96%;
+  --muted-foreground: 235 10% 46%;
+
+  /* === 状态色: 鼠尾草绿/砖红/琥珀 === */
+  --success: 155 45% 38%;
+  --success-foreground: 0 0% 100%;
+  --warning: 35 90% 58%;
+  --warning-foreground: 35 90% 12%;
+  --destructive: 0 70% 48%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* === 边框 / 输入 / 焦点 === */
+  --border: 235 14% 88%;
+  --input: 235 14% 88%;
+  --ring: 235 50% 28%;
+
+  /* === 特殊 tokens === */
+  --gold: 35 90% 58%;
+  --gold-foreground: 35 90% 12%;
+  --sage: 155 45% 38%;
+  --ink: 235 30% 10%;
+  --cream: 40 35% 96%;
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: 235 30% 6%;
+  --foreground: 40 15% 95%;
+
+  --card: 235 28% 9%;
+  --card-foreground: 40 15% 95%;
+  --popover: 235 28% 9%;
+  --popover-foreground: 40 15% 95%;
+
+  --primary: 40 80% 70%;
+  --primary-foreground: 235 30% 8%;
+
+  --accent: 35 85% 60%;
+  --accent-foreground: 35 90% 10%;
+
+  --secondary: 235 25% 14%;
+  --secondary-foreground: 40 15% 95%;
+
+  --muted: 235 25% 14%;
+  --muted-foreground: 235 10% 65%;
+
+  --success: 155 50% 50%;
+  --success-foreground: 235 30% 8%;
+  --warning: 35 85% 60%;
+  --warning-foreground: 235 30% 8%;
+  --destructive: 0 70% 55%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 235 20% 18%;
+  --input: 235 20% 18%;
+  --ring: 40 80% 70%;
+
+  --gold: 35 85% 60%;
+  --gold-foreground: 35 90% 10%;
+  --sage: 155 50% 50%;
+  --ink: 40 15% 95%;
+  --cream: 235 25% 11%;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-gold: hsl(var(--gold));
+  --color-gold-foreground: hsl(var(--gold-foreground));
+  --color-sage: hsl(var(--sage));
+  --color-ink: hsl(var(--ink));
+  --color-cream: hsl(var(--cream));
+  --font-display: 'Instrument Serif', 'Noto Serif SC', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::selection {
+    background-color: hsl(var(--accent) / 0.3);
+    color: hsl(var(--foreground));
+  }
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+  /* 全局滚动条 */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 5px;
+    border: 2px solid hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.4);
+  }
+}
+
+@layer utilities {
+  /* 纸张/羊皮纸肌理 (用于模板预览背景) */
+  .bg-cream {
+    background-color: hsl(var(--cream));
+  }
+  /* 精致的金线 */
+  .border-gold {
+    border-color: hsl(var(--accent) / 0.4);
+  }
+  .text-gold {
+    color: hsl(var(--accent));
+  }
+  /* 网格背景 (仪表盘装饰) */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  /* 噪点纹理 */
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+  /* 渐变光斑 (用于 hero) */
+  .bg-glow {
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, hsl(var(--accent) / 0.15), transparent 50%),
+      radial-gradient(ellipse 50% 40% at 80% 30%, hsl(var(--primary) / 0.12), transparent 50%);
+  }
+  /* 精致卡片 */
+  .card-elevated {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.6);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 1px 1px rgb(0 0 0 / 0.02);
+  }
+  .card-elevated:hover {
+    box-shadow:
+      0 4px 12px rgb(0 0 0 / 0.06),
+      0 2px 4px rgb(0 0 0 / 0.03);
+  }
+  /* 文字渐变金 */
+  .text-gradient-gold {
+    background: linear-gradient(135deg, hsl(35 90% 50%), hsl(25 90% 55%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* 隐藏滚动条但保留滚动 */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  /* 动画: 渐入 */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-up {
+    animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, hsl(var(--muted) / 0.6), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 hsl(var(--accent) / 0.5); }
+    70% { box-shadow: 0 0 0 8px hsl(var(--accent) / 0); }
+    100% { box-shadow: 0 0 0 0 hsl(var(--accent) / 0); }
+  }
+  .animate-pulse-ring {
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  /* 模板预览的纸张效果 */
+  .paper-shadow {
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.04),
+      0 4px 8px rgb(0 0 0 / 0.04),
+      0 12px 24px -8px rgb(0 0 0 / 0.08);
+  }
+  @media print {
+    body { background: white !important; }
+    .no-print { display: none !important; }
+  }
+}
