@@ -25,7 +25,6 @@ import type { ResumeSection } from "@/types/resume"
 import { EmptyState } from "@/components/app/empty-state"
 import { SECTION_TEMPLATES, getTemplatesForKind } from "@/data/section-templates"
 import { createBlankSection } from "@/data/factories"
-import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 interface EditorFormProps {
@@ -204,18 +203,10 @@ function AuditSummaryBanner() {
   const visibleCount = issues.length
   const hasIssues = visibleCount > 0
 
-  // 完全没问题 + 没被忽略的 → 不显示 (避免冗余)
   if (!hasIssues && dismissedCount === 0) return null
 
   return (
-    <div
-      className={cn(
-        "rounded-lg border px-3 py-1.5 flex items-center gap-2 text-xs",
-        hasIssues
-          ? "border-accent/25 bg-accent/5"
-          : "border-success/25 bg-success/5",
-      )}
-    >
+    <div className="flex items-center gap-2 px-4 py-2 text-xs border-b border-accent/10 bg-accent/3">
       {hasIssues ? (
         <Sparkles className="size-3.5 text-accent shrink-0" />
       ) : (
@@ -224,7 +215,7 @@ function AuditSummaryBanner() {
       <div className="flex-1 min-w-0">
         {hasIssues ? (
           <>
-            <span className="font-semibold text-foreground">
+            <span className="font-medium text-foreground">
               发现 {visibleCount} 条优化建议
             </span>
             <span className="text-muted-foreground">
@@ -232,10 +223,10 @@ function AuditSummaryBanner() {
             </span>
           </>
         ) : (
-          <span className="font-semibold text-success">所有板块都完善了</span>
+          <span className="font-medium text-success">所有板块都完善了</span>
         )}
         {dismissedCount > 0 && (
-          <span className="text-muted-foreground/80 ml-1.5">
+          <span className="text-muted-foreground/70 ml-1.5">
             (已忽略 {dismissedCount} 条)
           </span>
         )}
@@ -253,7 +244,6 @@ function AuditSummaryBanner() {
             toast.success(`已恢复 ${dismissedCount} 条建议`)
           }}
           className="text-[10px] text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded hover:bg-secondary/60"
-          title="恢复所有被忽略的建议"
         >
           <RotateCcw className="size-2.5" />
           恢复全部
