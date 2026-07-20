@@ -126,7 +126,7 @@ export function OnboardingModal({
               key={i}
               className={cn(
                 "h-1 flex-1 rounded-full transition-colors",
-                i <= step ? "bg-accent" : "bg-secondary",
+                i <= step ? "bg-accent" : "bg-accent/15",
               )}
             />
           ))}
@@ -153,7 +153,9 @@ export function OnboardingModal({
 
         {/* 底部 */}
         <div className="px-6 py-3 border-t border-border/60 bg-secondary/30 flex items-center justify-between">
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               markOnboarded()
               onOpenChange(false)
@@ -161,7 +163,7 @@ export function OnboardingModal({
             className="text-xs text-muted-foreground hover:text-foreground"
           >
             跳过引导
-          </button>
+          </Button>
           <div className="flex gap-2">
             {step > 0 && (
               <Button variant="ghost" size="sm" onClick={() => setStep((s) => s - 1)}>
