@@ -15,7 +15,7 @@ interface TextareaWithAIProps {
 
 /**
  * 带 AI 改写按钮的 Textarea 组件。
- * 右上角自动添加 ✨ AI 改写 按钮，支持 5 种改写方式。
+ * 右上角自动添加 AI 改写按钮，支持 5 种改写方式。
  * AI 改写后显示差异对比，用户确认后才生效。
  */
 export function TextareaWithAI({

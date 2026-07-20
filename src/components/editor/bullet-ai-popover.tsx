@@ -38,7 +38,7 @@ interface BulletAIPopoverProps {
   resumeId?: string
   /** 目标位置 (用于撤销) */
   target?: { sectionIndex: number; itemIndex: number; bulletIndex: number }
-  /** 自定义触发器 (一般传 ✨ 按钮) */
+  /** 自定义触发器 (一般传 AI 按钮) */
   children: React.ReactNode
 }
 

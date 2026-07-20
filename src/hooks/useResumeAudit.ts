@@ -30,7 +30,7 @@ export function useResumeAudit(currentResume: Resume | null) {
       const impact = useAIAuditStore.getState().totalImpact()
       if (count === 0) {
         toast.success("体检完成", {
-          description: "你的简历没有明显问题, 继续保持 ✨",
+          description: "你的简历没有明显问题, 继续保持",
           duration: 2500,
         })
       } else {

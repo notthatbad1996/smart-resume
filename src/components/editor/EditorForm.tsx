@@ -183,8 +183,7 @@ export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
           })}
         </div>
         <p className="text-[10px] text-muted-foreground/70 mt-3 px-1">
-          <Sparkles className="inline size-2.5 mr-0.5" />
-          带 ✨ 标记的板块提供"用示例填充"快捷选项
+          带标记的板块提供"用示例填充"快捷选项
         </p>
       </div>
     </div>
@@ -233,7 +232,7 @@ function AuditSummaryBanner() {
             </span>
           </>
         ) : (
-          <span className="font-semibold text-success">所有板块都完善了 ✨</span>
+          <span className="font-semibold text-success">所有板块都完善了</span>
         )}
         {dismissedCount > 0 && (
           <span className="text-muted-foreground/80 ml-1.5">
@@ -274,7 +273,7 @@ function AddSectionButton({
   kind: ResumeSection["kind"]
   label: string
   icon: LucideIcon
-  templates: { id: string; label: string; description: string; emoji: string }[]
+  templates: { id: string; label: string; description: string }[]
   onSelect: (useTemplate: string | null) => void
 }) {
   const [open, setOpen] = useState(false)
@@ -301,7 +300,7 @@ function AddSectionButton({
           {label}
         </span>
         {templates.length > 0 && (
-          <span className="text-[9px] text-accent">✨ 可用示例</span>
+          <span className="text-[9px] text-accent">可用示例</span>
         )}
       </button>
       {open && templates.length > 0 && (
@@ -313,7 +312,9 @@ function AddSectionButton({
             }}
             className="w-full flex items-start gap-2 px-2 py-1.5 rounded text-xs hover:bg-secondary text-left"
           >
-            <span>📄</span>
+            <span>
+              <FileText className="size-3.5 text-muted-foreground" />
+            </span>
             <span>
               <div className="font-medium">空白</div>
               <div className="text-[10px] text-muted-foreground">从零开始</div>
@@ -329,7 +330,9 @@ function AddSectionButton({
               }}
               className="w-full flex items-start gap-2 px-2 py-1.5 rounded text-xs hover:bg-secondary text-left"
             >
-              <span>{t.emoji}</span>
+              <span>
+                <FileText className="size-3.5 text-muted-foreground" />
+              </span>
               <span>
                 <div className="font-medium">{t.label}</div>
                 <div className="text-[10px] text-muted-foreground">{t.description}</div>

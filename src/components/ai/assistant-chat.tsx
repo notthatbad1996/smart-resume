@@ -74,7 +74,7 @@ const QUICK_ACTIONS: Array<{ id: string; label: string; icon: LucideIcon; prompt
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  content: `你好! 我是你的 AI 求职教练 👋
+  content: `你好! 我是你的 AI 求职教练。
 
 我已经看过你的简历了, 可以陪你:
 
@@ -83,7 +83,7 @@ const WELCOME_MESSAGE: ChatMessage = {
 - **改写建议**: 给出具体可执行的优化
 - **面试预演**: 预测会被问什么、怎么答
 
-直接问我, 或者点下面的快捷按钮开始 👇`,
+直接问我, 或者点下面的快捷按钮开始。`,
   timestamp: Date.now(),
 }
 
