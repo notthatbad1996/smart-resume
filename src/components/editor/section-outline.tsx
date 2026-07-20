@@ -240,12 +240,20 @@ function SectionDraggableRow({
             {section.title}
           </span>
 
-          <span className={cn(
-            "font-mono tabular-nums shrink-0",
-            completion >= 100 ? "text-success/60" : completion === 0 ? "text-muted-foreground/20" : "text-muted-foreground/40",
-          )}>
-            {completion}%
-          </span>
+          {completion >= 100 ? (
+            <Check className="size-3 text-success/70 shrink-0" strokeWidth={2.5} />
+          ) : (
+            <span
+              className={cn(
+                "font-mono tabular-nums shrink-0",
+                completion === 0
+                  ? "text-muted-foreground/30"
+                  : "text-accent/80 font-medium",
+              )}
+            >
+              {completion}%
+            </span>
+          )}
 
           {issueCount > 0 && (
             <span className={cn(
@@ -344,12 +352,12 @@ function ItemDraggableRow({
     >
       <button
         onClick={onClick}
-        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-left text-muted-foreground/60 hover:text-foreground hover:bg-secondary/60 transition-colors group"
+        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-left text-muted-foreground/70 hover:text-foreground hover:bg-secondary/60 transition-colors group"
       >
-        <Icon className="size-3 shrink-0 text-muted-foreground/25 group-hover:text-muted-foreground/50" />
+        <Icon className="size-3 shrink-0 text-muted-foreground/40 group-hover:text-muted-foreground/60" />
         <span className="flex-1 truncate">{label}</span>
         {sublabel && (
-          <span className="text-[10px] text-muted-foreground/30 truncate max-w-[90px]">
+          <span className="text-[10px] text-muted-foreground/50 truncate max-w-[90px]">
             {sublabel}
           </span>
         )}
