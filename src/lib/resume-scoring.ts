@@ -83,8 +83,8 @@ function getAllBullets(resume: Resume, kinds: string[]): string[] {
   for (const section of resume.sections) {
     if (kinds.includes(section.kind)) {
       if (section.kind === "experience" || section.kind === "project") {
-        for (const item of (section as any).items ?? []) {
-          bullets.push(...((item as any).bullets ?? []))
+        for (const item of section.items) {
+          bullets.push(...item.bullets)
         }
       }
     }
@@ -97,7 +97,7 @@ function countSkillItems(resume: Resume): number {
   for (const section of resume.sections) {
     if (section.kind === "skill") {
       for (const item of section.items) {
-        total += (item as any).items?.filter((x: string) => x.trim()).length ?? 0
+        total += item.items.filter((x) => x.trim()).length ?? 0
       }
     }
   }
@@ -290,8 +290,8 @@ const RULES: ScoreCriterion[] = [
       for (const section of resume.sections) {
         if (section.kind === "experience") {
           const idx = findSectionIndex(resume, section)
-          section.items.forEach((item: any, i: number) => {
-            const itemBullets = (item.bullets ?? []).filter((b: string) => b.trim())
+          section.items.forEach((item, i: number) => {
+            const itemBullets = item.bullets.filter((b: string) => b.trim())
             const itemWeakVerb = itemBullets.filter((b: string) =>
               WEAK_VERBS.some((w) => b.startsWith(w) || b.startsWith(w + "了")),
             ).length
@@ -373,14 +373,14 @@ const RULES: ScoreCriterion[] = [
     dimension: "quantification",
     maxScore: 8,
     test: (resume) => {
-      const expSections = resume.sections.filter(s => s.kind === "experience")
-      const projSections = resume.sections.filter(s => s.kind === "project")
+      const expSections = resume.sections.filter((s): s is Extract<typeof s, { kind: "experience" }> => s.kind === "experience")
+      const projSections = resume.sections.filter((s): s is Extract<typeof s, { kind: "project" }> => s.kind === "project")
       const allSections = [...expSections, ...projSections]
       if (allSections.length === 0) return { score: 0, issues: [] }
       let compliant = 0
       for (const section of allSections) {
-        const items = (section as any).items ?? []
-        const hasQuantified = items.some((item: any) =>
+        const items = section.items
+        const hasQuantified = items.some((item: { bullets: string[] }) =>
           (item.bullets ?? []).some((b: string) => NUM_REGEX.test(b))
         )
         if (hasQuantified) compliant++
