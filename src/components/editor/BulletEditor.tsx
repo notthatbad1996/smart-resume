@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { BulletAIPopover } from "./bullet-ai-popover"
 import { Plus, X, Sparkles, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useAIRewriteTrigger } from "@/store/ai-rewrite-trigger-store"
+import { useChatTriggerStore } from "@/store/chat-trigger-store"
 import { useResumeStore } from "@/store/resume-store"
 
 interface BulletEditorProps {
@@ -26,7 +26,7 @@ export function BulletEditor({
   // 第一条 bullet 的 AI 改写按钮 ref — 供 section 顶部 AI 改写按钮触发
   const firstBulletBtnRef = useRef<HTMLButtonElement>(null)
   // 订阅外部触发 (section 顶部 "AI 改写" 按钮)
-  const rewriteTrigger = useAIRewriteTrigger((s) => s.target)
+  const rewriteTrigger = useChatTriggerStore((s) => s.rewriteTarget)
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>, i: number) => {
@@ -64,7 +64,7 @@ export function BulletEditor({
       setTimeout(() => {
         firstBulletBtnRef.current?.click()
       }, 30)
-      useAIRewriteTrigger.getState().clear()
+      useChatTriggerStore.getState().clearRewriteTarget()
     }
   }, [rewriteTrigger, target])
 

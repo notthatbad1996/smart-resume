@@ -13,7 +13,7 @@ import { useResumeHistoryStore } from "@/store/resume-history-store"
 import { useResumeStore } from "@/store/resume-store"
 import { useApiKey } from "@/hooks/useApiKeyGuard"
 import { generateBullets } from "@/ai/prompts"
-import { useAIRewriteTrigger } from "@/store/ai-rewrite-trigger-store"
+import { useChatTriggerStore } from "@/store/chat-trigger-store"
 import {
   Wand2,
   Loader2,
@@ -62,7 +62,7 @@ export function EmptySectionAIDraft({
   const cancel = useAIStore((s) => s.cancel)
 
   // 订阅 section 顶部的 AI 改写触发器: 匹配上时自动打开 popover
-  const rewriteTrigger = useAIRewriteTrigger((s) => s.target)
+  const rewriteTrigger = useChatTriggerStore((s) => s.rewriteTarget)
   useEffect(() => {
     if (
       rewriteTrigger &&
@@ -72,7 +72,7 @@ export function EmptySectionAIDraft({
       rewriteTrigger.bulletIndex === null
     ) {
       setOpen(true)
-      useAIRewriteTrigger.getState().clear()
+      useChatTriggerStore.getState().clearRewriteTarget()
     }
   }, [rewriteTrigger, target])
   const streaming = useAIStore((s) => s.streaming)

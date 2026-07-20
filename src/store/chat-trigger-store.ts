@@ -19,12 +19,21 @@ export interface ChatMessageMeta {
   action?: "jd_match" | "insight" | "score" | "chat"
 }
 
+/** AI 改写触发器 (section 顶栏的快捷按钮专用) */
+export interface RewriteTarget {
+  sectionIndex: number
+  itemIndex: number
+  bulletIndex: number | null
+}
+
 interface ChatTriggerState {
   open: boolean
   /** 待发送的消息; AssistantChat 取走后置空 */
   pendingMessage: string | null
   /** 待发送消息的元数据 */
   pendingMeta: ChatMessageMeta | null
+  /** AI 改写触发目标 */
+  rewriteTarget: RewriteTarget | null
   openChat: (pendingMessage?: string | null, meta?: ChatMessageMeta) => void
   closeChat: () => void
   setOpen: (open: boolean) => void
@@ -34,12 +43,16 @@ interface ChatTriggerState {
   takePendingMeta: () => ChatMessageMeta | null
   /** 兼容旧调用名 */
   consumePending: () => void
+  /** 触发 AI 改写 (通知 BulletEditor / EmptySectionAIDraft) */
+  triggerRewrite: (target: RewriteTarget) => void
+  clearRewriteTarget: () => void
 }
 
 export const useChatTriggerStore = create<ChatTriggerState>((set, get) => ({
   open: false,
   pendingMessage: null,
   pendingMeta: null,
+  rewriteTarget: null,
   openChat: (pendingMessage, meta) => {
     set({
       open: true,
@@ -65,6 +78,8 @@ export const useChatTriggerStore = create<ChatTriggerState>((set, get) => ({
     return pendingMeta
   },
   consumePending: () => set({ pendingMessage: null }),
+  triggerRewrite: (target) => set({ rewriteTarget: target }),
+  clearRewriteTarget: () => set({ rewriteTarget: null }),
 }))
 
 /** 语义化的入口函数, 供非组件代码/内联入口调用 */
