@@ -13,22 +13,19 @@ interface TemplateGalleryProps {
 
 const TEMPLATE_META: Record<
   string,
-  { tagline: string; bestFor: string; emoji: string }
+  { tagline: string; bestFor: string }
 > = {
   classic: {
     tagline: "经典通用, 适合大多数行业",
     bestFor: "技术 / 金融 / 教育",
-    emoji: "📄",
   },
   modern: {
     tagline: "现代专业, 视觉冲击力强",
     bestFor: "互联网 / 创意 / 设计",
-    emoji: "✨",
   },
   minimal: {
     tagline: "极简优雅, 突出内容本身",
     bestFor: "学术 / 研究 / 咨询",
-    emoji: "🪶",
   },
 }
 
@@ -49,7 +46,7 @@ export function TemplateGallery({
     >
       {TEMPLATES.map((t) => {
         const Template = getTemplate(t.id)?.component ?? TEMPLATES[0].component
-        const meta = TEMPLATE_META[t.id] ?? { tagline: "", bestFor: "", emoji: "" }
+        const meta = TEMPLATE_META[t.id] ?? { tagline: "", bestFor: "" }
         const active = t.id === selectedId
         return (
           <button
@@ -80,7 +77,6 @@ export function TemplateGallery({
                 </div>
               )}
               <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-card/90 backdrop-blur rounded-full px-2.5 py-1 shadow-sm">
-                <span className="text-sm">{meta.emoji}</span>
                 <span className="text-xs font-semibold">{t.name}</span>
               </div>
             </div>

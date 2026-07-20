@@ -144,10 +144,19 @@ export function GenerateDialog({ open, onOpenChange }: GenerateDialogProps) {
                         <Check className="size-3 text-accent" />
                       </span>
                     )}
-                    <span className="text-2xl">{d.emoji}</span>
                     <span
                       className={cn(
-                        "text-xs font-medium",
+                        "size-9 rounded-md flex items-center justify-center transition-colors",
+                        active
+                          ? "bg-accent/15 text-accent"
+                          : "bg-secondary text-muted-foreground group-hover:bg-accent/8 group-hover:text-accent",
+                      )}
+                    >
+                      <d.icon className="size-4" />
+                    </span>
+                    <span
+                      className={cn(
+                        "text-xs font-medium min-h-[2rem] flex items-center leading-tight",
                         active ? "text-foreground" : "text-foreground/80",
                       )}
                     >
@@ -196,7 +205,7 @@ export function GenerateDialog({ open, onOpenChange }: GenerateDialogProps) {
               <Label className="text-sm mb-1.5 block">行业</Label>
               <Select value={industry} onValueChange={(v) => setIndustry(v as Industry)}>
                 <SelectTrigger className="h-9">
-                  <SelectValue />
+                  <SelectValue>{INDUSTRIES.find((i) => i.value === industry)?.label}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {INDUSTRIES.map((i) => (

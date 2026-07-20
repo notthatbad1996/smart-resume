@@ -1,4 +1,9 @@
 import type { Resume, Education, Experience, Project, Skill } from "@/types/resume"
+import {
+  Code2, Server, Layers, Smartphone, Brain, Database,
+  Target, Palette, TrendingUp, FileText,
+  type LucideIcon,
+} from "lucide-react"
 
 export type Direction =
   | "frontend"
@@ -26,7 +31,7 @@ export type Industry =
 export interface DirectionOption {
   value: Direction
   label: string
-  emoji: string
+  icon: LucideIcon
   description: string
 }
 
@@ -42,16 +47,16 @@ export interface IndustryOption {
 }
 
 export const DIRECTIONS: DirectionOption[] = [
-  { value: "frontend", label: "前端工程师", emoji: "💻", description: "Web / 移动 Web" },
-  { value: "backend", label: "后端工程师", emoji: "⚙️", description: "服务端 / 中间件" },
-  { value: "fullstack", label: "全栈工程师", emoji: "🔗", description: "前后端 + 部署" },
-  { value: "mobile", label: "移动端工程师", emoji: "📱", description: "iOS / Android / 跨端" },
-  { value: "algorithm", label: "算法工程师", emoji: "🧠", description: "推荐 / NLP / CV" },
-  { value: "data", label: "数据工程师", emoji: "📊", description: "数据仓库 / BI" },
-  { value: "product", label: "产品经理", emoji: "🎯", description: "B 端 / C 端" },
-  { value: "designer", label: "UI/UX 设计师", emoji: "🎨", description: "交互 / 视觉" },
-  { value: "operations", label: "运营", emoji: "📈", description: "内容 / 用户 / 增长" },
-  { value: "general", label: "通用", emoji: "📄", description: "其他职能" },
+  { value: "frontend", label: "前端工程师", icon: Code2, description: "Web / 移动 Web" },
+  { value: "backend", label: "后端工程师", icon: Server, description: "服务端 / 中间件" },
+  { value: "fullstack", label: "全栈工程师", icon: Layers, description: "前后端 + 部署" },
+  { value: "mobile", label: "移动端工程师", icon: Smartphone, description: "iOS / Android / 跨端" },
+  { value: "algorithm", label: "算法工程师", icon: Brain, description: "推荐 / NLP / CV" },
+  { value: "data", label: "数据工程师", icon: Database, description: "数据仓库 / BI" },
+  { value: "product", label: "产品经理", icon: Target, description: "B 端 / C 端" },
+  { value: "designer", label: "UI/UX 设计师", icon: Palette, description: "交互 / 视觉" },
+  { value: "operations", label: "运营", icon: TrendingUp, description: "内容 / 用户 / 增长" },
+  { value: "general", label: "通用", icon: FileText, description: "其他职能" },
 ]
 
 export const YEARS_OPTIONS: YearsOption[] = [
