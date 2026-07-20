@@ -200,18 +200,14 @@
       radial-gradient(ellipse 50% 40% at 80% 30%, hsl(var(--primary) / 0.12), transparent 50%);
   }
   /* 精致卡片 */
-  .card-elevated {
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border) / 0.6);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.04),
-      0 1px 1px rgb(0 0 0 / 0.02);
-  }
-  .card-elevated:hover {
-    box-shadow:
-      0 4px 12px rgb(0 0 0 / 0.06),
-      0 2px 4px rgb(0 0 0 / 0.03);
-  }
+    .card-elevated {
+        background: hsl(var(--card));
+        border: 1px solid hsl(var(--border) / 0.6);
+        transition: border-color 0.15s;
+    }
+    .card-elevated:hover {
+        border-color: hsl(var(--accent) / 0.5);
+    }
   /* 文字渐变金 */
   .text-gradient-gold {
     background: linear-gradient(135deg, hsl(35 90% 50%), hsl(25 90% 55%));
