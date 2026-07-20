@@ -1,5 +1,4 @@
 import { create } from "zustand"
-import { createComputed } from "zustand-computed"
 import type { Resume } from "@/types/resume"
 
 interface ResumeSnapshot {
@@ -30,26 +29,10 @@ interface ResumeHistoryState {
   reset: () => void
 }
 
-interface ResumeHistoryComputed {
-  canUndo: boolean
-  canRedo: boolean
-}
-
 const MAX_STACK = 50
 const DEBOUNCE_MS = 2000
 let lastPushTime = 0
 let lastPushKey = ""
-
-function debounceKey(label: string): string {
-  return label
-}
-
-const computed = createComputed(
-  (state: ResumeHistoryState): ResumeHistoryComputed => ({
-    canUndo: state.undoStack.length > 0,
-    canRedo: state.redoStack.length > 0,
-  }),
-)
 
 function makeSnapshot(resume: Resume, label: string, opts?: Partial<ResumeSnapshot>): ResumeSnapshot {
   return {
@@ -61,63 +44,60 @@ function makeSnapshot(resume: Resume, label: string, opts?: Partial<ResumeSnapsh
   }
 }
 
-export const useResumeHistoryStore = create<ResumeHistoryState & ResumeHistoryComputed>()(
-  computed((set, storeGet) => ({
-    undoStack: [],
-    redoStack: [],
+export const useResumeHistoryStore = create<ResumeHistoryState>((set, storeGet) => ({
+  undoStack: [],
+  redoStack: [],
 
-    pushSnapshot: (resume, label, opts) => {
-      if (!resume) return
+  pushSnapshot: (resume, label, opts) => {
+    if (!resume) return
 
-      const now = Date.now()
-      const key = debounceKey(label)
-      if (key === lastPushKey && now - lastPushTime < DEBOUNCE_MS) return
-      lastPushTime = now
-      lastPushKey = key
+    const now = Date.now()
+    if (label === lastPushKey && now - lastPushTime < DEBOUNCE_MS) return
+    lastPushTime = now
+    lastPushKey = label
 
-      const state = storeGet()
-      set({
-        undoStack: [makeSnapshot(resume, label, opts), ...state.undoStack].slice(0, MAX_STACK),
-        redoStack: [],
-      })
-    },
+    const state = storeGet()
+    set({
+      undoStack: [makeSnapshot(resume, label, opts), ...state.undoStack].slice(0, MAX_STACK),
+      redoStack: [],
+    })
+  },
 
-    undo: () => {
-      const state = storeGet()
-      if (state.undoStack.length === 0) return null
-      const [current, ...rest] = state.undoStack
-      set({ undoStack: rest })
-      return current.resume
-    },
+  undo: () => {
+    const state = storeGet()
+    if (state.undoStack.length === 0) return null
+    const [current, ...rest] = state.undoStack
+    set({ undoStack: rest })
+    return current.resume
+  },
 
-    redo: () => {
-      const state = storeGet()
-      if (state.redoStack.length === 0) return null
-      const [next, ...rest] = state.redoStack
-      set({ redoStack: rest })
-      return next.resume
-    },
+  redo: () => {
+    const state = storeGet()
+    if (state.redoStack.length === 0) return null
+    const [next, ...rest] = state.redoStack
+    set({ redoStack: rest })
+    return next.resume
+  },
 
-    pushRedo: (resume) => {
-      if (!resume) return
-      const state = storeGet()
-      set({ redoStack: [makeSnapshot(resume, "撤销"), ...state.redoStack].slice(0, MAX_STACK) })
-    },
+  pushRedo: (resume) => {
+    if (!resume) return
+    const state = storeGet()
+    set({ redoStack: [makeSnapshot(resume, "撤销"), ...state.redoStack].slice(0, MAX_STACK) })
+  },
 
-    pushUndo: (resume, label = "重做") => {
-      if (!resume) return
-      const state = storeGet()
-      set({ undoStack: [makeSnapshot(resume, label), ...state.undoStack].slice(0, MAX_STACK) })
-    },
+  pushUndo: (resume, label = "重做") => {
+    if (!resume) return
+    const state = storeGet()
+    set({ undoStack: [makeSnapshot(resume, label), ...state.undoStack].slice(0, MAX_STACK) })
+  },
 
-    lastSnapshot: () => {
-      return storeGet().undoStack[0] ?? null
-    },
+  lastSnapshot: () => {
+    return storeGet().undoStack[0] ?? null
+  },
 
-    reset: () => {
-      lastPushTime = 0
-      lastPushKey = ""
-      set({ undoStack: [], redoStack: [] })
-    },
-  })),
-)
+  reset: () => {
+    lastPushTime = 0
+    lastPushKey = ""
+    set({ undoStack: [], redoStack: [] })
+  },
+}))

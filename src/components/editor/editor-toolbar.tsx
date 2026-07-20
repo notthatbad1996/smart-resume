@@ -48,8 +48,8 @@ export function EditorToolbar({
   onCoach,
   onSettings,
 }: EditorToolbarProps) {
-  const canUndo = useResumeHistoryStore((s) => s.canUndo)
-  const canRedo = useResumeHistoryStore((s) => s.canRedo)
+  const canUndo = useResumeHistoryStore((s) => s.undoStack.length > 0)
+  const canRedo = useResumeHistoryStore((s) => s.redoStack.length > 0)
   const undo = useResumeHistoryStore((s) => s.undo)
   const redo = useResumeHistoryStore((s) => s.redo)
   const pushRedo = useResumeHistoryStore((s) => s.pushRedo)
