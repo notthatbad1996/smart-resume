@@ -21,7 +21,9 @@ function countWords(resume: Resume): number {
                countChars(f.phone) + countChars(f.location) + countChars(f.summary) +
                f.links.reduce((a, l) => a + countChars(l.label) + countChars(l.url), 0)
     } else if (s.kind === "custom") {
-      count += countChars(s.content)
+      s.items.forEach((item) => {
+        count += countChars(item.content)
+      })
     } else if ("items" in s) {
       s.items.forEach((item: { bullets?: string[]; highlights?: string[]; company?: string; role?: string; school?: string; major?: string; degree?: string; category?: string; items?: string[]; description?: string; name?: string }) => {
         if (item.bullets) count += item.bullets.reduce((a, b) => a + countChars(b), 0)

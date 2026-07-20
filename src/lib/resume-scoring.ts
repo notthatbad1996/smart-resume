@@ -587,8 +587,9 @@ export function getSectionCompletion(resume: Resume, sectionIndex: number): numb
     return Math.min(100, totalItems * 10)
   }
   if (section.kind === "custom") {
-    if (!section.content?.trim()) return 0
-    if (section.content.length < 30) return 30
+    if (!section.items?.length) return 0
+    const totalContent = section.items.reduce((s, c) => s + (c.content?.trim().length ?? 0), 0)
+    if (totalContent < 30) return 30
     return 100
   }
   return 0
@@ -637,9 +638,10 @@ export function getSectionHint(resume: Resume, sectionIndex: number): string {
     return `${totalItems} 项 · 良好`
   }
   if (section.kind === "custom") {
-    if (!section.content?.trim()) return "待填写"
-    if (section.content.length < 30) return "内容偏短"
-    return "已完成"
+    if (!section.items?.length) return "待添加"
+    const totalContent = section.items.reduce((s, c) => s + (c.content?.trim().length ?? 0), 0)
+    if (totalContent < 30) return "内容偏短"
+    return `${section.items.length} 条 · 已完成`
   }
   return ""
 }

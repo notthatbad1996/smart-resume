@@ -148,8 +148,13 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     build: () => ({
       kind: "custom",
       title: "自我介绍",
-      content:
-        "我是一名热爱技术的产品工程师, 5 年互联网产品研发经验, 专注于通过技术手段解决业务问题。期待在 [目标公司] 与优秀的人一起做有挑战的事。",
+      items: [
+        {
+          id: id(),
+          content:
+            "我是一名热爱技术的产品工程师, 5 年互联网产品研发经验, 专注于通过技术手段解决业务问题。期待在 [目标公司] 与优秀的人一起做有挑战的事。",
+        },
+      ],
     }),
   },
   {
@@ -160,8 +165,13 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     build: () => ({
       kind: "custom",
       title: "荣誉奖项",
-      content:
-        "• 2023 年公司年度优秀员工 (Top 5%)\n• 2022 年 ACM 区域赛银奖\n• 2021 年国家奖学金 (前 1%)\n• 2020 年全国大学生数学建模竞赛一等奖",
+      items: [
+        {
+          id: id(),
+          content:
+            "• 2023 年公司年度优秀员工 (Top 5%)\n• 2022 年 ACM 区域赛银奖\n• 2021 年国家奖学金 (前 1%)\n• 2020 年全国大学生数学建模竞赛一等奖",
+        },
+      ],
     }),
   },
 ]

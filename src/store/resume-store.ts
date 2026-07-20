@@ -1,6 +1,36 @@
 import { create } from "zustand"
-import type { Resume } from "@/types/resume"
+import type { Resume, ResumeSection } from "@/types/resume"
 import * as db from "@/db"
+
+function migrateSection(section: ResumeSection & { content?: string }): ResumeSection | null {
+  if (section.kind === "custom" && "content" in section && !("items" in section)) {
+    const old = section as ResumeSection & { content: string }
+    return {
+      kind: "custom",
+      title: old.title,
+      items: old.content?.trim()
+        ? [{ id: crypto.randomUUID(), content: old.content }]
+        : [],
+    } as ResumeSection
+  }
+  return null
+}
+
+function migrateResume(resume: Resume): Resume {
+  let changed = false
+  const sections = resume.sections.map((s) => {
+    const migrated = migrateSection(s as ResumeSection & { content?: string })
+    if (migrated) {
+      changed = true
+      return migrated
+    }
+    return s
+  })
+  if (changed) {
+    return { ...resume, sections }
+  }
+  return resume
+}
 import { useResumeHistoryStore } from "./resume-history-store"
 
 // ─── IndexedDB 防抖持久化 ────────────────────────────────
@@ -82,8 +112,14 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   currentId: null,
   loading: true,
   hydrate: async () => {
-    const resumes = await db.getResumes()
-    set({ resumes, loading: false })
+    let resumes = await db.getResumes()
+    const migrated = resumes.map(migrateResume)
+    // 如果有数据被迁移, 回写一次确保下次加载不再需要迁移
+    const needsWrite = migrated.some((r, i) => r !== resumes[i])
+    if (needsWrite) {
+      await Promise.all(migrated.map((r) => db.putResume(r)))
+    }
+    set({ resumes: migrated, loading: false })
   },
   setCurrent: (id) => set({ currentId: id }),
   addResume: async (r) => {

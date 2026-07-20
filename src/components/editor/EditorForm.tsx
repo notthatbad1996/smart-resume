@@ -103,7 +103,7 @@ export function EditorForm({ onAIRewrite, onJumpToSection, onJumpToItem }: Edito
       experience: { kind: "experience", title: "工作经历", items: [] },
       project: { kind: "project", title: "项目经历", items: [] },
       skill: { kind: "skill", title: "技能", items: [] },
-      custom: { kind: "custom", title: "自定义模块", content: "" },
+      custom: { kind: "custom", title: "自定义模块", items: [] },
     }
     if (useTemplate) {
       const tpl = SECTION_TEMPLATES.find((t) => t.id === useTemplate)
@@ -183,8 +183,10 @@ export function EditorForm({ onAIRewrite, onJumpToSection, onJumpToItem }: Edito
       case "custom":
         return (
           <CustomSection
-            content={section.content}
-            onChange={(content) => updateSection(index, { ...section, content })}
+            title={section.title}
+            items={section.items}
+            onTitleChange={(title) => updateSection(index, { ...section, title })}
+            onChange={(items) => updateSection(index, { ...section, items })}
           />
         )
     }

@@ -197,9 +197,11 @@ function CustomView({ section }: { section: CustomSection }) {
   return (
     <div>
       <SectionHeader title={section.title} />
-      <div className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">
-        {section.content}
-      </div>
+      {section.items.map((item) => (
+        <div key={item.id} className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed mb-3 last:mb-0">
+          {item.content}
+        </div>
+      ))}
     </div>
   )
 }
