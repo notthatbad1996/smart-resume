@@ -281,18 +281,10 @@ function SmartField({
 
   return (
     <div className={cn("space-y-1.5", className)}>
-      <div className="flex items-center justify-between">
-        <Label className="text-xs text-foreground/80 flex items-center gap-1">
-          {label}
-          {required && <span className="text-destructive">*</span>}
-        </Label>
-        {showError && (
-          <span className="text-[10px] text-destructive inline-flex items-center gap-0.5">
-            <AlertCircle className="size-2.5" />
-            {showError}
-          </span>
-        )}
-      </div>
+      <Label className="text-xs text-foreground/80 flex items-center gap-1">
+        {label}
+        {required && <span className="text-destructive">*</span>}
+      </Label>
       <div className="relative">
         {Icon && (
           <Icon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground/60 pointer-events-none" />
@@ -313,6 +305,12 @@ function SmartField({
           <Check className="absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-success" />
         )}
       </div>
+      {showError && (
+        <p className="text-[10px] text-destructive inline-flex items-center gap-0.5">
+          <AlertCircle className="size-2.5" />
+          {showError}
+        </p>
+      )}
     </div>
   )
 }
