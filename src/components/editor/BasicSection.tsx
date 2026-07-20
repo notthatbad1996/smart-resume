@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { X, Plus, Link2, Check, AlertCircle, User, FileText, AtSign, Lightbulb } from "lucide-react"
+import { X, Plus, Check, AlertCircle, AtSign, Lightbulb } from "lucide-react"
 import { TextareaWithAI } from "./textarea-with-ai"
 import type { BasicInfo } from "@/types/resume"
 import { cn } from "@/lib/utils"
@@ -36,112 +36,77 @@ export function BasicSection({ fields, onChange }: BasicSectionProps) {
     onChange({ ...fields, [key]: value as never })
   const markTouched = (key: string) => setTouched((t) => ({ ...t, [key]: true }))
 
-  // 完成度计算
-  const basicFieldsCount = 4
-  const basicFilled = [
-    fields.name?.trim(),
-    fields.title?.trim(),
-    fields.email?.trim(),
-    fields.phone?.trim(),
-  ].filter(Boolean).length
-
-  const summaryLen = (fields.summary ?? "").trim().length
-  const summaryOk = summaryLen >= 30 && summaryLen <= 200
-
-  const linksCount = fields.links.filter((l) => l.label.trim() || l.url.trim()).length
-
   return (
-    <div className="space-y-5">
-      {/* === 子组 1: 基本信息 === */}
-      <FieldGroup
-        icon={User}
-        title="基本信息"
-        description="招聘方最先看到的"
-        count={`${basicFilled}/${basicFieldsCount}`}
-        complete={basicFilled === basicFieldsCount}
-        hideHeader
-      >
-        <div className="grid grid-cols-2 gap-3">
-          <SmartField
-            label="姓名"
-            required
-            value={fields.name ?? ""}
-            placeholder="张三"
-            onChange={(v) => set("name", v)}
-            onBlur={() => markTouched("name")}
-            error={touched.name && !fields.name?.trim() ? "必填" : undefined}
-            success={!!fields.name?.trim()}
-          />
-          <SmartField
-            label="求职意向"
-            required
-            value={fields.title ?? ""}
-            placeholder="高级前端工程师"
-            onChange={(v) => set("title", v)}
-            onBlur={() => markTouched("title")}
-            error={touched.title && !fields.title?.trim() ? "必填" : undefined}
-            success={!!fields.title?.trim()}
-          />
-          <SmartField
-            label="邮箱"
-            required
-            type="email"
-            icon={AtSign}
-            value={fields.email ?? ""}
-            placeholder="hello@example.com"
-            onChange={(v) => set("email", v)}
-            onBlur={() => markTouched("email")}
-            validate={(v) => validateField("email", v)}
-            touched={touched.email}
-            success={touched.email && validateField("email", fields.email ?? "").valid && !!fields.email?.trim()}
-          />
-          <SmartField
-            label="手机"
-            required
-            value={fields.phone ?? ""}
-            placeholder="+86 138 0000 0000"
-            onChange={(v) => set("phone", v)}
-            onBlur={() => markTouched("phone")}
-            validate={(v) => validateField("phone", v)}
-            touched={touched.phone}
-            success={touched.phone && validateField("phone", fields.phone ?? "").valid && !!fields.phone?.trim()}
-          />
-          <SmartField
-            label="所在地"
-            value={fields.location ?? ""}
-            placeholder="北京 / 杭州 / 远程"
-            onChange={(v) => set("location", v)}
-            className="col-span-2"
-          />
-        </div>
-      </FieldGroup>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <SmartField
+          label="姓名"
+          required
+          value={fields.name ?? ""}
+          placeholder="张三"
+          onChange={(v) => set("name", v)}
+          onBlur={() => markTouched("name")}
+          error={touched.name && !fields.name?.trim() ? "必填" : undefined}
+          success={!!fields.name?.trim()}
+        />
+        <SmartField
+          label="求职意向"
+          required
+          value={fields.title ?? ""}
+          placeholder="高级前端工程师"
+          onChange={(v) => set("title", v)}
+          onBlur={() => markTouched("title")}
+          error={touched.title && !fields.title?.trim() ? "必填" : undefined}
+          success={!!fields.title?.trim()}
+        />
+        <SmartField
+          label="邮箱"
+          required
+          type="email"
+          icon={AtSign}
+          value={fields.email ?? ""}
+          placeholder="hello@example.com"
+          onChange={(v) => set("email", v)}
+          onBlur={() => markTouched("email")}
+          validate={(v) => validateField("email", v)}
+          touched={touched.email}
+          success={touched.email && validateField("email", fields.email ?? "").valid && !!fields.email?.trim()}
+        />
+        <SmartField
+          label="手机"
+          required
+          value={fields.phone ?? ""}
+          placeholder="+86 138 0000 0000"
+          onChange={(v) => set("phone", v)}
+          onBlur={() => markTouched("phone")}
+          validate={(v) => validateField("phone", v)}
+          touched={touched.phone}
+          success={touched.phone && validateField("phone", fields.phone ?? "").valid && !!fields.phone?.trim()}
+        />
+        <SmartField
+          label="所在地"
+          value={fields.location ?? ""}
+          placeholder="北京 / 杭州 / 远程"
+          onChange={(v) => set("location", v)}
+        />
+      </div>
 
-      {/* === 子组 2: 个人简介 === */}
-      <FieldGroup
-        icon={FileText}
-        title="个人简介"
-        description="2-3 句话讲清你是谁, 你的核心能力"
-        count={summaryLen === 0 ? "空" : `${summaryLen} 字`}
-        complete={summaryOk}
-      >
+      <div>
+        <Label className="text-xs text-foreground/80 mb-1.5 block">个人简介</Label>
         <TextareaWithAI
           value={fields.summary ?? ""}
           onChange={(v) => set("summary", v)}
-          rows={4}
-          placeholder="例如: 5 年前端经验, 专注 React 生态与性能优化, 主导过日活百万级产品的架构升级, 期望在贵公司继续深耕 ToB 方向..."
-          className="resize-y leading-relaxed"
+          rows={3}
+          placeholder="2-3 句话讲清你是谁, 你的核心能力。例如: 5 年前端经验, 专注 React 生态与性能优化..."
+          className="resize-y leading-relaxed text-sm"
         />
         <SummaryHint summary={fields.summary ?? ""} />
-      </FieldGroup>
+      </div>
 
-      {/* === 子组 3: 社交链接 === */}
-      <FieldGroup
-        icon={Link2}
-        title="社交链接"
-        description="GitHub / 掘金 / 博客 / 作品集等"
-        count={`${linksCount} 项`}
-        complete={linksCount > 0}
-      >
+      <div>
+        <Label className="text-xs text-foreground/80 mb-1.5 block">
+          社交链接 <span className="text-[10px] text-muted-foreground/60">GitHub / 掘金 / 博客 / 作品集</span>
+        </Label>
         <div className="space-y-2">
           {fields.links.map((link, i) => (
             <div key={i} className="flex gap-2">
@@ -186,62 +151,7 @@ export function BasicSection({ fields, onChange }: BasicSectionProps) {
             添加链接
           </Button>
         </div>
-      </FieldGroup>
-    </div>
-  )
-}
-
-function FieldGroup({
-  icon: Icon,
-  title,
-  description,
-  count,
-  complete,
-  hideHeader = false,
-  children,
-}: {
-  icon: typeof User
-  title: string
-  description: string
-  count: string
-  complete?: boolean
-  hideHeader?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <div className="space-y-3">
-      {!hideHeader && (
-        <div className="flex items-center gap-2.5">
-          <div
-            className={cn(
-              "size-7 rounded-md flex items-center justify-center shrink-0",
-              complete ? "bg-success/15 text-success" : "bg-secondary text-muted-foreground",
-            )}
-          >
-            {complete ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-2">
-              <span className="text-sm font-semibold text-foreground">{title}</span>
-              {complete && (
-                <span className="text-[10px] font-medium text-success">已完善</span>
-              )}
-            </div>
-            <div className="text-[10px] text-muted-foreground">{description}</div>
-          </div>
-          <div
-            className={cn(
-              "text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0",
-              complete
-                ? "bg-success/15 text-success"
-                : "bg-secondary text-muted-foreground",
-            )}
-          >
-            {count}
-          </div>
-        </div>
-      )}
-      {children}
+      </div>
     </div>
   )
 }
@@ -273,7 +183,7 @@ function SmartField({
   validate?: (v: string) => { valid: boolean; message?: string }
   touched?: boolean
   className?: string
-  icon?: typeof User
+  icon?: React.ComponentType<{ className?: string }>
 }) {
   const validation = validate?.(value)
   const showError = error ?? (validate && validation && !validation.valid ? validation.message : undefined)

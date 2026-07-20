@@ -186,11 +186,11 @@ function ItemCard<T extends { id: string }>({
       data-section-index={sectionIndex}
       data-item-index={index}
       className={cn(
-        "border-border/60 bg-secondary/20 hover:bg-secondary/30 transition-colors",
+        "border-0 shadow-none rounded-none bg-transparent py-0 gap-0 border-b border-border/30 hover:bg-muted/20 transition-colors",
         isDragging && "opacity-40",
       )}
     >
-      <CardContent className="p-4 space-y-3">
+      <CardContent className="p-3 space-y-3">
         <div className="flex items-center justify-between -mb-1 gap-2">
           <div
             className="flex-1 min-w-0 cursor-pointer flex items-center gap-1.5"
