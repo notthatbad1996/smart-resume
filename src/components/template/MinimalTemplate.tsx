@@ -72,7 +72,9 @@ function SectionView({ section }: { section: ResumeSection }) {
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <h2 className="text-sm font-bold mb-3 text-gray-800 tracking-tight">{title}</h2>
+    <h2 className="text-sm font-bold mb-3 pb-1.5 text-gray-800 tracking-tight border-b border-gray-200">
+      {title}
+    </h2>
   )
 }
 
@@ -92,7 +94,10 @@ function ExperienceView({ section }: { section: { kind: "experience"; title: str
           {item.bullets.length > 0 && (
             <ul className="text-xs space-y-1 text-gray-700 list-none">
               {item.bullets.map((b, i) => (
-                <li key={i}>— {b}</li>
+                <li key={i} className="flex gap-1.5">
+                  <span className="text-gray-400 select-none">•</span>
+                  <span>{b}</span>
+                </li>
               ))}
             </ul>
           )}
@@ -120,7 +125,10 @@ function EducationView({ section }: { section: { kind: "education"; title: strin
           {item.highlights.length > 0 && (
             <ul className="text-xs mt-1 list-none text-gray-700 space-y-0.5">
               {item.highlights.map((h, i) => (
-                <li key={i}>— {h}</li>
+                <li key={i} className="flex gap-1.5">
+                  <span className="text-gray-400 select-none">•</span>
+                  <span>{h}</span>
+                </li>
               ))}
             </ul>
           )}
@@ -146,7 +154,10 @@ function ProjectView({ section }: { section: { kind: "project"; title: string; i
           {item.bullets.length > 0 && (
             <ul className="text-xs space-y-1 text-gray-700 list-none mt-1">
               {item.bullets.map((b, i) => (
-                <li key={i}>— {b}</li>
+                <li key={i} className="flex gap-1.5">
+                  <span className="text-gray-400 select-none">•</span>
+                  <span>{b}</span>
+                </li>
               ))}
             </ul>
           )}
