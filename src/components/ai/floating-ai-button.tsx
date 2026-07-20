@@ -41,9 +41,7 @@ export function FloatingAIButton({ className }: { className?: string }) {
         )}
         {/* 仅浮窗关闭时显示在线提示 */}
         {!open && (
-          <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-success border-2 border-background flex items-center justify-center">
-            <span className="text-[8px] font-bold text-white">AI</span>
-          </span>
+          <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-success border-2 border-background" />
         )}
       </button>
 

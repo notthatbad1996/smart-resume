@@ -59,7 +59,7 @@ export function PreviewSheet({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="w-[50vw] max-w-[50vw] sm:max-w-[50vw] max-h-[94vh] p-0 overflow-hidden gap-0"
+        className="w-[62vw] max-w-[1100px] sm:max-w-[1100px] max-h-[94vh] p-0 overflow-hidden gap-0"
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">简历预览与模板</DialogTitle>
