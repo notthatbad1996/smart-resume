@@ -7,6 +7,7 @@ const makeResume = (id: string): Resume => ({
   name: `Resume ${id}`,
   sections: [
     {
+      id: "s-basic",
       kind: "basic",
       title: "基本信息",
       fields: { name: "T", title: "Dev", email: "a@b.com", phone: "1", links: [] },

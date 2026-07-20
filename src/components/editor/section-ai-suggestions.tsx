@@ -90,7 +90,7 @@ export function SectionAISuggestions({
   // - 无 itemIndex: 只显示 section 级建议 (没有指定条目的)
   const issues = allIssues.filter(
     (i) =>
-      i.sectionIndex === sectionIndex &&
+      i.sectionId === currentResume?.sections[sectionIndex]?.id &&
       (itemIndex !== undefined
         ? i.target?.itemIndex === itemIndex
         : i.target?.itemIndex === undefined),
@@ -105,7 +105,8 @@ export function SectionAISuggestions({
         switch (issue.actionType) {
           case "ai-chat": {
             // 打开 AI 教练, 注入 section 上下文
-            const sec = currentResume?.sections[issue.sectionIndex]
+              const secIdx = currentResume?.sections.findIndex(s => s.id === issue.sectionId) ?? -1
+              const sec = currentResume?.sections[secIdx]
             const sectionInfo = sec ? `\n\n当前讨论的是「${sec.title}」板块。` : ""
             const basePrompt = promptFor(
               issue.id.includes("summary") ? "summary" : undefined,
@@ -122,8 +123,10 @@ export function SectionAISuggestions({
               onRequestDraft()
             } else {
               // 降级: 打开 chat
+              const secIdx = currentResume?.sections.findIndex(s => s.id === issue.sectionId) ?? -1
+              const secTitle = currentResume?.sections[secIdx]?.title
               openAssistantChat({
-                pendingMessage: `请基于我的简历, 为「${currentResume?.sections[issue.sectionIndex]?.title}」板块起草 AI 要点。`,
+                pendingMessage: `请基于我的简历, 为「${secTitle}」板块起草 AI 要点。`,
               })
             }
             revalidate(issue.id)
@@ -134,7 +137,8 @@ export function SectionAISuggestions({
               onRequestRewrite(issue.target)
             } else {
               // 降级: 打开 chat 让 AI 改写
-              const sec = currentResume?.sections[issue.sectionIndex]
+            const secIdx = currentResume?.sections.findIndex(s => s.id === issue.sectionId) ?? -1
+            const sec = currentResume?.sections[secIdx]
               openAssistantChat({
                 pendingMessage: `请帮我改写「${sec?.title}」板块的要点: ${issue.title}. ${issue.description}`,
               })
@@ -144,8 +148,9 @@ export function SectionAISuggestions({
           }
           case "scroll": {
             // 滚动到板块并加高亮
+            const scrollIdx = currentResume?.sections.findIndex(s => s.id === issue.sectionId) ?? -1
             const el = document.querySelector(
-              `[data-section-index="${issue.sectionIndex}"]`,
+              `[data-section-index="${scrollIdx}"]`,
             )
             el?.scrollIntoView({ behavior: "smooth", block: "start" })
             el?.classList.add(
@@ -345,7 +350,7 @@ function promptFor(
     return `请基于我的简历帮我撰写一段个人简介 (30-200 字, 2-3 句话讲清核心能力 + 求职方向)。\n\n当前简介: "${current || "(空)"}"`
   }
   if (key === "bullets") {
-    const title = resume?.sections[issue.sectionIndex]?.title
+    const title = resume?.sections[resume.sections.findIndex(s => s.id === issue.sectionId)]?.title
     return (
       COACH_PROMPTS.score +
       `\n\n请重点看「${title}」板块, 给出 3-5 条可直接采纳的改写建议。`

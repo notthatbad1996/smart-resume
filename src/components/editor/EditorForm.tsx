@@ -24,6 +24,7 @@ import { experienceConfig, educationConfig, projectConfig, skillConfig } from ".
 import type { ResumeSection } from "@/types/resume"
 import { EmptyState } from "@/components/app/empty-state"
 import { SECTION_TEMPLATES, getTemplatesForKind } from "@/data/section-templates"
+import { createBlankSection } from "@/data/factories"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
@@ -78,26 +79,6 @@ export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
   }
 
   const addSection = (kind: ResumeSection["kind"], useTemplate: string | null = null) => {
-    const blank: Record<string, ResumeSection> = {
-      basic: {
-        kind: "basic",
-        title: "基本信息",
-        fields: {
-          name: "",
-          title: "",
-          email: "",
-          phone: "",
-          location: "",
-          links: [],
-          summary: "",
-        },
-      },
-      education: { kind: "education", title: "教育背景", items: [] },
-      experience: { kind: "experience", title: "工作经历", items: [] },
-      project: { kind: "project", title: "项目经历", items: [] },
-      skill: { kind: "skill", title: "技能", items: [] },
-      custom: { kind: "custom", title: "自定义模块", items: [] },
-    }
     if (useTemplate) {
       const tpl = SECTION_TEMPLATES.find((t) => t.id === useTemplate)
       if (tpl) {
@@ -105,7 +86,7 @@ export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
         return
       }
     }
-    updateSections([...resume.sections, blank[kind]])
+    updateSections([...resume.sections, createBlankSection(kind)])
   }
 
   const removeSection = (index: number) => {
@@ -153,7 +134,7 @@ export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
     <div className="space-y-3 max-w-3xl mx-auto">
       <AuditSummaryBanner />
       {resume.sections.map((section, i) => {
-        const sectionIssues = auditIssues.filter((iss) => iss.sectionIndex === i)
+        const sectionIssues = auditIssues.filter((iss) => resume.sections.findIndex(s => s.id === iss.sectionId) === i)
         const hasCritical = sectionIssues.some((iss) => iss.type === "critical")
         return (
           <SectionWrapper

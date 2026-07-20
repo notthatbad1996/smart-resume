@@ -423,10 +423,10 @@ export function SectionOutline() {
                 const completion = getSectionCompletion(resume!, index)
                 const hint = getSectionHint(resume!, index)
                 const issueCount = auditIssues.filter(
-                  (iss) => iss.sectionIndex === index,
+                  (iss) => iss.sectionId === sections[index]?.id,
                 ).length
                 const hasCritical = auditIssues.some(
-                  (iss) => iss.sectionIndex === index && iss.type === "critical",
+                  (iss) => iss.sectionId === sections[index]?.id && iss.type === "critical",
                 )
                 const Icon = SECTION_KIND_ICON[section.kind] ?? FileText
                 const isActive = activeIndex === index

@@ -1,4 +1,4 @@
-import type { Resume, Education, Experience, Project, Skill } from "@/types/resume"
+import type { Resume, ResumeSection, Education, Experience, Project, Skill } from "@/types/resume"
 import {
   Code2, Server, Layers, Smartphone, Brain, Database,
   Target, Palette, TrendingUp, FileText,
@@ -101,7 +101,7 @@ function randomEmail(name: string): string {
     : RANDOM_EMAILS[Math.floor(Math.random() * RANDOM_EMAILS.length)]
 }
 
-const id = () => crypto.randomUUID()
+const id = () => crypto.randomUUID() as string
 
 const basic = (
   name: string,
@@ -109,8 +109,9 @@ const basic = (
   location: string,
   summary: string,
   links: { label: string; url: string }[] = [],
-) => ({
+): ResumeSection => ({
   kind: "basic" as const,
+  id: id(),
   title: "基本信息",
   fields: {
     name,
@@ -282,7 +283,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "classic", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -372,7 +373,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "modern", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -452,7 +453,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "modern", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -532,7 +533,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "classic", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -611,7 +612,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "modern", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -688,7 +689,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "minimal", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -764,7 +765,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "classic", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -843,7 +844,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "minimal", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -919,7 +920,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "classic", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -996,7 +997,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "modern", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -1072,7 +1073,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "modern", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 
@@ -1147,7 +1148,7 @@ export const PRESETS: Preset[] = [
           },
         ],
         meta: { templateId: "minimal", createdAt: now(), updatedAt: now() },
-      }
+      } as Resume
     },
   },
 ]

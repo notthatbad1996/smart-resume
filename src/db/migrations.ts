@@ -1,14 +1,15 @@
 import type { Resume, ResumeSection } from "@/types/resume"
 import * as db from "@/db"
 
-function migrateSection(section: ResumeSection & { content?: string }): ResumeSection | null {
+/** 旧版 custom section: content → items */
+function migrateCustomSection(section: Record<string, unknown>): ResumeSection | null {
   if (section.kind === "custom" && "content" in section && !("items" in section)) {
-    const old = section as ResumeSection & { content: string }
     return {
+      id: crypto.randomUUID(),
       kind: "custom",
-      title: old.title,
-      items: old.content?.trim()
-        ? [{ id: crypto.randomUUID(), content: old.content }]
+      title: section.title as string,
+      items: (section.content as string)?.trim()
+        ? [{ id: crypto.randomUUID(), content: section.content as string }]
         : [],
     } as ResumeSection
   }
@@ -18,12 +19,16 @@ function migrateSection(section: ResumeSection & { content?: string }): ResumeSe
 export function migrateResume(resume: Resume): Resume {
   let changed = false
   const sections = resume.sections.map((s) => {
-    const migrated = migrateSection(s as ResumeSection & { content?: string })
-    if (migrated) {
+    // 1) 旧版 custom 迁移
+    const customMigrated = migrateCustomSection(s as unknown as Record<string, unknown>)
+    // 2) 确保板块有稳定 id
+    const sec = customMigrated ?? s
+    if (!("id" in sec) || !sec.id) {
       changed = true
-      return migrated
+      return { ...sec, id: crypto.randomUUID() } as ResumeSection
     }
-    return s
+    if (customMigrated) changed = true
+    return sec
   })
   if (changed) {
     return { ...resume, sections }

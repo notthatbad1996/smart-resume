@@ -50,12 +50,12 @@ export const CustomItemSchema = z.object({
 })
 
 export const SectionSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("basic"), title: z.string(), fields: BasicInfoSchema }),
-  z.object({ kind: z.literal("education"), title: z.string(), items: z.array(EducationSchema) }),
-  z.object({ kind: z.literal("experience"), title: z.string(), items: z.array(ExperienceSchema) }),
-  z.object({ kind: z.literal("project"), title: z.string(), items: z.array(ProjectSchema) }),
-  z.object({ kind: z.literal("skill"), title: z.string(), items: z.array(SkillSchema) }),
-  z.object({ kind: z.literal("custom"), title: z.string(), items: z.array(CustomItemSchema) }),
+  z.object({ id: z.string().default(() => crypto.randomUUID()), kind: z.literal("basic"), title: z.string(), fields: BasicInfoSchema }),
+  z.object({ id: z.string().default(() => crypto.randomUUID()), kind: z.literal("education"), title: z.string(), items: z.array(EducationSchema) }),
+  z.object({ id: z.string().default(() => crypto.randomUUID()), kind: z.literal("experience"), title: z.string(), items: z.array(ExperienceSchema) }),
+  z.object({ id: z.string().default(() => crypto.randomUUID()), kind: z.literal("project"), title: z.string(), items: z.array(ProjectSchema) }),
+  z.object({ id: z.string().default(() => crypto.randomUUID()), kind: z.literal("skill"), title: z.string(), items: z.array(SkillSchema) }),
+  z.object({ id: z.string().default(() => crypto.randomUUID()), kind: z.literal("custom"), title: z.string(), items: z.array(CustomItemSchema) }),
 ])
 
 export const ResumeSchema = z.object({

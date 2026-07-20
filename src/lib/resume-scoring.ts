@@ -4,7 +4,7 @@ export type Dimension = "completeness" | "quality" | "quantification" | "keyword
 
 export interface ScoredIssue {
   id: string
-  sectionIndex: number
+  sectionId: string
   type: "critical" | "improve" | "info"
   title: string
   description: string
@@ -116,9 +116,8 @@ const RULES: ScoreCriterion[] = [
       const basic = findBasicSection(resume)
       const name = basic?.kind === "basic" ? basic.fields.name?.trim() : ""
       const score = name ? 3 : 0
-      const idx = basic ? findSectionIndex(resume, basic) : 0
       const issues = score < 3 && basic != null
-        ? [{ id: "basic-name", sectionIndex: idx, type: "critical" as const, title: "缺少姓名", description: "简历首先要告诉 HR 你是谁。", impact: 3, actionType: "scroll" as const, target: { field: "name" } }]
+        ? [{ id: "basic-name", sectionId: basic!.id, type: "critical" as const, title: "缺少姓名", description: "简历首先要告诉 HR 你是谁。", impact: 3, actionType: "scroll" as const, target: { field: "name" } }]
         : []
       return { score, issues }
     },
@@ -131,9 +130,8 @@ const RULES: ScoreCriterion[] = [
       const basic = findBasicSection(resume)
       const title = basic?.kind === "basic" ? basic.fields.title?.trim() : ""
       const score = title ? 3 : 0
-      const idx = basic ? findSectionIndex(resume, basic) : 0
       const issues = score < 3 && basic != null
-        ? [{ id: "basic-title", sectionIndex: idx, type: "critical" as const, title: "缺少求职意向", description: "让招聘方一眼知道你想做什么, 避免被认为海投。", impact: 3, actionType: "scroll" as const, target: { field: "title" } }]
+        ? [{ id: "basic-title", sectionId: basic!.id, type: "critical" as const, title: "缺少求职意向", description: "让招聘方一眼知道你想做什么, 避免被认为海投。", impact: 3, actionType: "scroll" as const, target: { field: "title" } }]
         : []
       return { score, issues }
     },
@@ -146,13 +144,12 @@ const RULES: ScoreCriterion[] = [
       const basic = findBasicSection(resume)
       const email = basic?.kind === "basic" ? basic.fields.email?.trim() : ""
       const score = email ? 3 : 0
-      const idx = basic ? findSectionIndex(resume, basic) : 0
       const issues: ScoredIssue[] = []
       if (basic != null) {
         if (!email) {
-          issues.push({ id: "basic-email", sectionIndex: idx, type: "critical" as const, title: "缺少邮箱", description: "HR 筛选后第一步就是发邮件联系。", impact: 3, actionType: "scroll" as const, target: { field: "email" } })
+          issues.push({ id: "basic-email", sectionId: basic!.id, type: "critical" as const, title: "缺少邮箱", description: "HR 筛选后第一步就是发邮件联系。", impact: 3, actionType: "scroll" as const, target: { field: "email" } })
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          issues.push({ id: "basic-email", sectionIndex: idx, type: "improve" as const, title: "邮箱格式有误", description: "招聘方常用邮箱搜候选, 错一个字符就联系不到你。", impact: 1, actionType: "scroll" as const, target: { field: "email" } })
+          issues.push({ id: "basic-email", sectionId: basic!.id, type: "improve" as const, title: "邮箱格式有误", description: "招聘方常用邮箱搜候选, 错一个字符就联系不到你。", impact: 1, actionType: "scroll" as const, target: { field: "email" } })
         }
       }
       return { score, issues }
@@ -166,9 +163,8 @@ const RULES: ScoreCriterion[] = [
       const basic = findBasicSection(resume)
       const phone = basic?.kind === "basic" ? basic.fields.phone?.trim() : ""
       const score = phone ? 3 : 0
-      const idx = basic ? findSectionIndex(resume, basic) : 0
       const issues = score < 3 && basic != null
-        ? [{ id: "basic-phone", sectionIndex: idx, type: "critical" as const, title: "缺少手机号", description: "约面试最常用的联系方式, 不能空着。", impact: 3, actionType: "scroll" as const, target: { field: "phone" } }]
+        ? [{ id: "basic-phone", sectionId: basic!.id, type: "critical" as const, title: "缺少手机号", description: "约面试最常用的联系方式, 不能空着。", impact: 3, actionType: "scroll" as const, target: { field: "phone" } }]
         : []
       return { score, issues }
     },
@@ -181,15 +177,14 @@ const RULES: ScoreCriterion[] = [
       const basic = findBasicSection(resume)
       const summary = basic?.kind === "basic" ? (basic.fields.summary ?? "") : ""
       const score = summary.trim() && summary.length >= 30 ? 3 : 0
-      const idx = basic ? findSectionIndex(resume, basic) : 0
       const issues: ScoredIssue[] = []
       if (basic != null) {
         if (!summary.trim()) {
-          issues.push({ id: "basic-summary", sectionIndex: idx, type: "improve" as const, title: "缺少个人简介", description: "2-3 句话讲清你的核心能力, 招聘官最先扫的就是这块。", impact: 4, actionType: "ai-chat" as const })
+          issues.push({ id: "basic-summary", sectionId: basic!.id, type: "improve" as const, title: "缺少个人简介", description: "2-3 句话讲清你的核心能力, 招聘官最先扫的就是这块。", impact: 4, actionType: "ai-chat" as const })
         } else if (summary.length < 30) {
-          issues.push({ id: "basic-summary-short", sectionIndex: idx, type: "improve" as const, title: "个人简介太短", description: `当前 ${summary.length} 字, 建议 30-200 字, 讲清"你是谁 + 核心能力 + 求职方向"。`, impact: 3, actionType: "ai-chat" as const })
+          issues.push({ id: "basic-summary-short", sectionId: basic!.id, type: "improve" as const, title: "个人简介太短", description: `当前 ${summary.length} 字, 建议 30-200 字, 讲清"你是谁 + 核心能力 + 求职方向"。`, impact: 3, actionType: "ai-chat" as const })
         } else if (summary.length > 200) {
-          issues.push({ id: "basic-summary-long", sectionIndex: idx, type: "info" as const, title: "个人简介偏长", description: `当前 ${summary.length} 字, 招聘官平均只花 6-10 秒扫简历, 简介别超 200 字。`, impact: 1, actionType: "ai-chat" as const })
+          issues.push({ id: "basic-summary-long", sectionId: basic!.id, type: "info" as const, title: "个人简介偏长", description: `当前 ${summary.length} 字, 招聘官平均只花 6-10 秒扫简历, 简介别超 200 字。`, impact: 1, actionType: "ai-chat" as const })
         }
       }
       return { score, issues }
@@ -205,8 +200,8 @@ const RULES: ScoreCriterion[] = [
       const score = expCount >= 1 ? 5 : 0
       const issues: ScoredIssue[] = []
       if (expCount === 0) {
-        const targetIdx = findBasicSection(resume) ? findSectionIndex(resume, findBasicSection(resume)!) : 0
-        issues.push({ id: "exp-count", sectionIndex: targetIdx, type: "critical" as const, title: "缺少「工作经历」板块", description: "工作经历是简历最核心的内容, 没有它评分直接掉一大半。", impact: 12, actionType: "scroll" as const })
+        const basicId = findBasicSection(resume)?.id ?? resume.sections[0]?.id ?? ""
+        issues.push({ id: "exp-count", sectionId: basicId, type: "critical" as const, title: "缺少「工作经历」板块", description: "工作经历是简历最核心的内容, 没有它评分直接掉一大半。", impact: 12, actionType: "scroll" as const })
       }
       return { score, issues }
     },
@@ -221,8 +216,8 @@ const RULES: ScoreCriterion[] = [
       const score = eduCount >= 1 ? 2 : 0
       const issues: ScoredIssue[] = []
       if (eduCount === 0) {
-        const targetIdx = findBasicSection(resume) ? findSectionIndex(resume, findBasicSection(resume)!) : 0
-        issues.push({ id: "edu-count", sectionIndex: targetIdx, type: "info" as const, title: "缺少「教育背景」板块", description: "对应届生或近 3 年毕业生, 学历是必填项。", impact: 4, actionType: "scroll" as const })
+        const basicId = findBasicSection(resume)?.id ?? resume.sections[0]?.id ?? ""
+        issues.push({ id: "edu-count", sectionId: basicId, type: "info" as const, title: "缺少「教育背景」板块", description: "对应届生或近 3 年毕业生, 学历是必填项。", impact: 4, actionType: "scroll" as const })
       }
       return { score, issues }
     },
@@ -238,8 +233,7 @@ const RULES: ScoreCriterion[] = [
       if (totalItems < 5) {
         const skillSec = resume.sections.find(s => s.kind === "skill")
         if (skillSec) {
-          const idx = findSectionIndex(resume, skillSec)
-          issues.push({ id: "skill-count", sectionIndex: idx, type: "improve" as const, title: `技能偏少 (${totalItems}/5+)`, description: "建议按分类: 编程语言/框架/工具/云服务, 每类列 2-3 项。", impact: 3, actionType: "scroll" as const })
+          issues.push({ id: "skill-count", sectionId: skillSec.id, type: "improve" as const, title: `技能偏少 (${totalItems}/5+)`, description: "建议按分类: 编程语言/框架/工具/云服务, 每类列 2-3 项。", impact: 3, actionType: "scroll" as const })
         }
       }
       return { score, issues }
@@ -306,7 +300,7 @@ const RULES: ScoreCriterion[] = [
               const itemLabel = item.company?.trim() || `第 ${i + 1} 段经历`
               issues.push({
                 id: `weak-verb-${idx}-${i}`,
-                sectionIndex: idx,
+                sectionId: section.id,
                 type: "improve" as const,
                 title: `"${itemLabel}" ${itemWeakVerb} 个要点开头偏口语`,
                 description: `"做了 XX" 显得被动, 试试 "主导/设计/推动" 等强动词。`,
@@ -329,17 +323,16 @@ const RULES: ScoreCriterion[] = [
     test: (resume) => {
       const basic = findBasicSection(resume)
       const summary = basic?.kind === "basic" ? (basic.fields.summary ?? "") : ""
-      const idx = basic ? findSectionIndex(resume, basic) : 0
       const issues: ScoredIssue[] = []
       if (basic != null && summary.trim()) {
         if (summary.length < 30) {
           issues.push({
-            id: "summary-length-short", sectionIndex: idx, type: "improve" as const,
+            id: "summary-length-short", sectionId: basic!.id, type: "improve" as const,
             title: "个人简介太短", description: `当前 ${summary.length} 字, 建议 30-200 字, 讲清"你是谁 + 核心能力 + 求职方向"。`, impact: 3, actionType: "ai-chat" as const,
           })
         } else if (summary.length > 200) {
           issues.push({
-            id: "summary-length-long", sectionIndex: idx, type: "info" as const,
+            id: "summary-length-long", sectionId: basic!.id, type: "info" as const,
             title: "个人简介偏长", description: `当前 ${summary.length} 字, 招聘官平均只花 6-10 秒扫简历, 简介别超 200 字。`, impact: 1, actionType: "ai-chat" as const,
           })
         }
@@ -436,10 +429,9 @@ const RULES: ScoreCriterion[] = [
       const categories = skillSec.items.map(c => c.category?.trim()).filter(Boolean)
       const uniqueCategories = new Set(categories)
       const totalSkills = skillSec.items.reduce((s, c) => s + (c.items?.filter(x => x.trim()).length ?? 0), 0)
-      const idx = findSectionIndex(resume, skillSec)
       if (uniqueCategories.size === 1 && totalSkills >= 3) {
         issues.push({
-          id: "skill-category", sectionIndex: idx, type: "info" as const,
+          id: "skill-category", sectionId: skillSec.id, type: "info" as const,
           title: "技能都堆在一个分类", description: `建议按 "编程语言 / 框架 / 工具 / 云服务" 等分类拆开, 更专业。`, impact: 2, actionType: "scroll" as const,
         })
       }
@@ -506,7 +498,7 @@ export function scoreResume(resume: Resume): ScoredResume {
 
     for (const issue of result.issues) {
       allIssues.push(issue)
-      const sec = perSectionMap.get(issue.sectionIndex)
+      const sec = perSectionMap.get(resume.sections.findIndex(s => s.id === issue.sectionId))
       if (sec) {
         sec.issues.push(issue)
       }

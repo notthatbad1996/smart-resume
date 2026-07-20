@@ -17,6 +17,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "1 段技术经历 + 3 个量化要点",
     emoji: "💼",
     build: () => ({
+      id: id(),
       kind: "experience",
       title: "工作经历",
       items: [
@@ -41,6 +42,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "1 段经历 + 4 个带量化数据要点",
     emoji: "🏆",
     build: () => ({
+      id: id(),
       kind: "experience",
       title: "工作经历",
       items: [
@@ -66,6 +68,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "项目 + 3 个亮点",
     emoji: "🚀",
     build: () => ({
+      id: id(),
       kind: "project",
       title: "项目经历",
       items: [
@@ -90,6 +93,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "学校 + 专业 + 学位 + 亮点",
     emoji: "🎓",
     build: () => ({
+      id: id(),
       kind: "education",
       title: "教育背景",
       items: [
@@ -115,6 +119,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "4 类技能, 每类 4-5 项",
     emoji: "🛠️",
     build: () => ({
+      id: id(),
       kind: "skill",
       title: "技能",
       items: [
@@ -131,6 +136,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "工具 + 能力",
     emoji: "🎨",
     build: () => ({
+      id: id(),
       kind: "skill",
       title: "技能",
       items: [
@@ -146,6 +152,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "一段自由文本",
     emoji: "📝",
     build: () => ({
+      id: id(),
       kind: "custom",
       title: "自我介绍",
       items: [
@@ -163,6 +170,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: "列出获得的奖项",
     emoji: "🏅",
     build: () => ({
+      id: id(),
       kind: "custom",
       title: "荣誉奖项",
       items: [

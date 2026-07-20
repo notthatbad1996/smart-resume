@@ -12,6 +12,7 @@ import { useThemeStore } from "@/store/theme-store"
 import { importResumeFromFile, exportAllToFile } from "@/lib/import-export"
 import { TEMPLATES } from "@/components/template"
 import { toast } from "sonner"
+import { createBlankResume } from "@/data/factories"
 import {
   Search,
   FileText,
@@ -66,32 +67,9 @@ export function CommandPalette({ open, onOpenChange, onOpenGenerate }: CommandPa
   const listRef = useRef<HTMLDivElement>(null)
 
   const handleNewBlank = useCallback(async () => {
-    const id = crypto.randomUUID()
-    const now = new Date().toISOString()
-    await addResume({
-      id,
-      name: "新简历",
-      sections: [
-        {
-          kind: "basic",
-          title: "基本信息",
-          fields: {
-            name: "",
-            title: "",
-            email: "",
-            phone: "",
-            location: "",
-            links: [],
-            summary: "",
-          },
-        },
-        { kind: "experience", title: "工作经历", items: [] },
-        { kind: "education", title: "教育背景", items: [] },
-        { kind: "skill", title: "技能", items: [] },
-      ],
-      meta: { templateId: "classic", createdAt: now, updatedAt: now },
-    })
-    navigate(`/editor/${id}`)
+    const resume = createBlankResume()
+    await addResume(resume)
+    navigate(`/editor/${resume.id}`)
   }, [addResume, navigate])
 
   // 构建命令列表

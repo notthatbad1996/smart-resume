@@ -7,6 +7,7 @@ const testResume: Resume = {
   name: "测试",
   sections: [
     {
+      id: "s-basic",
       kind: "basic",
       title: "基本信息",
       fields: {
@@ -19,9 +20,9 @@ const testResume: Resume = {
         summary: "",
       },
     },
-    { kind: "experience", title: "工作经历", items: [] },
-    { kind: "education", title: "教育背景", items: [] },
-    { kind: "skill", title: "技能", items: [] },
+    { id: "s-exp", kind: "experience", title: "工作经历", items: [] },
+    { id: "s-edu", kind: "education", title: "教育背景", items: [] },
+    { id: "s-skill", kind: "skill", title: "技能", items: [] },
   ],
   meta: { templateId: "classic", createdAt: "2024-01-01", updatedAt: "2024-01-01" },
 }

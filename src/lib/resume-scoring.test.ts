@@ -10,12 +10,19 @@ import {
 import type { Resume } from "@/types/resume"
 
 function createMockResume(overrides?: Partial<Resume>): Resume {
-  return {
+  const base: Resume = {
     id: "test-1",
     name: "Test Resume",
     sections: [],
     meta: { templateId: "classic", createdAt: "2024-01-01", updatedAt: "2024-01-01" },
-    ...overrides,
+  }
+  const merged = { ...base, ...overrides }
+  return {
+    ...merged,
+    sections: merged.sections.map((s) => ({
+      ...s,
+      id: "id" in s && s.id ? s.id : crypto.randomUUID(),
+    })),
   }
 }
 
@@ -30,6 +37,7 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
@@ -44,6 +52,7 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "", title: "", email: "", phone: "", summary: "", location: "", links: [] },
@@ -63,11 +72,13 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
         },
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [],
@@ -83,6 +94,7 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [
@@ -113,6 +125,7 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [
@@ -143,11 +156,13 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-basic",
           kind: "basic",
           title: "基本信息",
-          fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "Experienced with React, TypeScript, and Node.js", location: "", links: [] },
+          fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
         },
         {
+          id: "s-exp",
           kind: "experience",
           title: "工作经历",
           items: [
@@ -175,6 +190,7 @@ describe("scoreResume", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(200), location: "", links: [] },
@@ -191,6 +207,7 @@ describe("getSectionCompletion", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
@@ -204,6 +221,7 @@ describe("getSectionCompletion", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "", title: "", email: "", phone: "", summary: "", location: "", links: [] },
@@ -217,6 +235,7 @@ describe("getSectionCompletion", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [],
@@ -230,6 +249,7 @@ describe("getSectionCompletion", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [
@@ -255,6 +275,7 @@ describe("getSectionHint", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "", title: "", email: "", phone: "", summary: "", location: "", links: [] },
@@ -268,6 +289,7 @@ describe("getSectionHint", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
@@ -292,11 +314,13 @@ describe("calculateHealthBreakdown", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
         },
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [
@@ -311,6 +335,7 @@ describe("calculateHealthBreakdown", () => {
           ],
         },
         {
+          id: "s-",
           kind: "education",
           title: "教育背景",
           items: [
@@ -326,6 +351,7 @@ describe("calculateHealthBreakdown", () => {
           ],
         },
         {
+          id: "s-",
           kind: "project",
           title: "项目经历",
           items: [
@@ -338,6 +364,7 @@ describe("calculateHealthBreakdown", () => {
           ],
         },
         {
+          id: "s-",
           kind: "skill",
           title: "技能",
           items: [
@@ -357,6 +384,7 @@ describe("calculateHealthScore", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
@@ -372,6 +400,7 @@ describe("getAuditIssues", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "", title: "", email: "", phone: "", summary: "", location: "", links: [] },
@@ -389,6 +418,7 @@ describe("getAuditIssues", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "test", location: "", links: [] },
@@ -403,11 +433,13 @@ describe("getAuditIssues", () => {
     const resume = createMockResume({
       sections: [
         {
+          id: "s-",
           kind: "basic",
           title: "基本信息",
           fields: { name: "Alice", title: "Engineer", email: "a@b.com", phone: "123", summary: "A".repeat(31), location: "", links: [] },
         },
         {
+          id: "s-",
           kind: "experience",
           title: "工作经历",
           items: [

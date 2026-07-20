@@ -157,22 +157,12 @@ export function DashboardPage() {
       id,
       name,
       sections: [
-        {
-          kind: "basic",
-          title: "基本信息",
-          fields: {
-            name: "",
-            title: "",
-            email: "",
-            phone: "",
-            location: "",
-            links: [],
-            summary: "",
-          },
+        { id: "s-basic", kind: "basic", title: "基本信息",
+          fields: { name: "", title: "", email: "", phone: "", location: "", links: [], summary: "" },
         },
-        { kind: "experience", title: "工作经历", items: [] },
-        { kind: "education", title: "教育背景", items: [] },
-        { kind: "skill", title: "技能", items: [] },
+        { id: "s-exp", kind: "experience", title: "工作经历", items: [] },
+        { id: "s-edu", kind: "education", title: "教育背景", items: [] },
+        { id: "s-skill", kind: "skill", title: "技能", items: [] },
       ],
       meta: {
         templateId: "classic",
