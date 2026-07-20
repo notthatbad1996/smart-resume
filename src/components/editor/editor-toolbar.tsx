@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { AIToolbarMenu } from "@/components/editor/ai-toolbar-menu"
 import { useResumeHistoryStore } from "@/store/resume-history-store"
 import { useResumeStore } from "@/store/resume-store"
-import { RotateCcw, Eye, Download } from "lucide-react"
+import { RotateCcw, Eye, Download, PencilLine } from "lucide-react"
 import { SHORTCUTS, shortcutText } from "@/lib/shortcuts"
 import type { Resume } from "@/types/resume"
 
@@ -84,12 +84,15 @@ export function EditorToolbar({
   return (
     <div className="h-10 px-4 border-b border-border/60 bg-background/85 backdrop-blur-md flex items-center gap-1 sticky top-0 z-20">
       {/* 简历名称 */}
-      <Input
-        value={currentResume.name}
-        onChange={handleNameChange}
-        aria-label="简历名称"
-        className="text-sm font-semibold w-[120px] min-w-0 sm:w-auto sm:max-w-[200px] border-transparent hover:border-border focus-visible:border-ring px-2 h-7"
-      />
+      <div className="group/name relative flex items-center shrink-0">
+        <Input
+          value={currentResume.name}
+          onChange={handleNameChange}
+          aria-label="简历名称"
+          className="text-sm font-semibold w-[120px] min-w-0 sm:w-auto sm:max-w-[200px] border-transparent hover:border-border focus-visible:border-ring px-2 pr-6 h-7"
+        />
+        <PencilLine className="absolute right-2 size-3 text-transparent group-hover/name:text-muted-foreground/50 pointer-events-none transition-colors" />
+      </div>
 
       <div className="mx-1.5 h-5 w-px bg-border/50 shrink-0" />
 
@@ -145,7 +148,7 @@ export function EditorToolbar({
       </Tooltip>
 
       {/* 导出 PDF */}
-      <Button variant="default" size="sm" className="h-7" onClick={onExportPDF}>
+      <Button variant="gold" size="sm" className="h-7" onClick={onExportPDF}>
         <Download className="size-3.5" />
         <span className="hidden sm:inline ml-1">导出 PDF</span>
       </Button>
