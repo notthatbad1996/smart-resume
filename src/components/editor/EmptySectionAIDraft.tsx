@@ -49,7 +49,7 @@ export function EmptySectionAIDraft({
   startDate,
   endDate,
   onAccept,
-  resumeId,
+  resumeId: _resumeId,
   target,
   children,
 }: EmptySectionAIDraftProps) {

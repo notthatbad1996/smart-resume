@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import type { Resume, ResumeSection } from "@/types/resume"
 import * as db from "@/db"
+import { useResumeHistoryStore } from "./resume-history-store"
 
 function migrateSection(section: ResumeSection & { content?: string }): ResumeSection | null {
   if (section.kind === "custom" && "content" in section && !("items" in section)) {
@@ -31,7 +32,6 @@ function migrateResume(resume: Resume): Resume {
   }
   return resume
 }
-import { useResumeHistoryStore } from "./resume-history-store"
 
 // ─── IndexedDB 防抖持久化 ────────────────────────────────
 // updateResume/editResume 会立即更新 UI (乐观 set)，但 db.putResume 延迟 1s 批量写入。
@@ -112,7 +112,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   currentId: null,
   loading: true,
   hydrate: async () => {
-    let resumes = await db.getResumes()
+    const resumes = await db.getResumes()
     const migrated = resumes.map(migrateResume)
     // 如果有数据被迁移, 回写一次确保下次加载不再需要迁移
     const needsWrite = migrated.some((r, i) => r !== resumes[i])

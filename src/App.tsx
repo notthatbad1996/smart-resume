@@ -9,6 +9,7 @@ import { useSettingsStore } from "./store/settings-store"
 import { useChatHistoryStore, flushChatHistory } from "./store/chat-history-store"
 import { useJDMatchStore } from "./store/jd-match-store"
 import { OnboardingModal, shouldShowOnboarding } from "./components/app/onboarding-modal"
+import { createBlankResume } from "./data/factories"
 import { Toaster } from "sonner"
 import { Sparkles } from "lucide-react"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -44,7 +45,6 @@ function HydrateGate({ children }: { children: React.ReactNode }) {
   const hydrateResumes = useResumeStore((s) => s.hydrate)
   const hydrateSettings = useSettingsStore((s) => s.hydrate)
   const hydrateChatHistory = useChatHistoryStore((s) => s.hydrate)
-  const hydratedJd = useJDMatchStore((s) => s.hydrated)
   const hydrateJdMatch = useJDMatchStore((s) => s.hydrate)
   const hydrated = useSettingsStore((s) => s.hydrated)
   const hydrated2 = useResumeStore((s) => s.loading === false)
@@ -114,24 +114,9 @@ function HydrateGate({ children }: { children: React.ReactNode }) {
           window.location.href = "/?openGenerate=1"
         }}
         onNewClick={() => {
-          const id = crypto.randomUUID()
-          const now = new Date().toISOString()
-          addResume({
-            id,
-            name: "新简历",
-            sections: [
-              {
-                kind: "basic",
-                title: "基本信息",
-                fields: { name: "", title: "", email: "", phone: "", location: "", links: [], summary: "" },
-              },
-              { kind: "experience", title: "工作经历", items: [] },
-              { kind: "education", title: "教育背景", items: [] },
-              { kind: "skill", title: "技能", items: [] },
-            ],
-            meta: { templateId: "classic", createdAt: now, updatedAt: now },
-          })
-          setTimeout(() => (window.location.href = `/editor/${id}`), 0)
+          const resume = createBlankResume()
+          addResume(resume)
+          setTimeout(() => (window.location.href = `/editor/${resume.id}`), 0)
         }}
       />
       <Toaster

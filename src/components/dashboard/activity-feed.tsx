@@ -1,7 +1,6 @@
 import { FileText, Clock, ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
-import { useResumeStore } from "@/store/resume-store"
-import { calculateHealthScore } from "@/components/app/health-score"
+import { calculateHealthScore } from "@/lib/resume-scoring"
 import { ResumeStatusBadge } from "@/components/app/resume-status-badge"
 import type { Resume } from "@/types/resume"
 import { cn } from "@/lib/utils"

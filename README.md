@@ -19,7 +19,7 @@
   <br>
   <a href="https://dexie.org"><img src="https://img.shields.io/badge/IndexedDB-Dexie.js-00B4D8" alt="Dexie.js"></a>
   <a href="https://vitest.dev"><img src="https://img.shields.io/badge/Vitest-6-6B9F3A?logo=vitest" alt="Vitest"></a>
-  <a href="https://biomejs.dev"><img src="https://img.shields.io/badge/Biome-60A5FA?logo=biome" alt="Biome"></a>
+  <a href="https://eslint.org"><img src="https://img.shields.io/badge/ESLint-4B32C3?logo=eslint" alt="ESLint"></a>
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
 </p>
 
@@ -179,13 +179,13 @@ server/              # 生产环境 LLM 代理（Express / Cloudflare Worker）
 | **框架** | React 19 + TypeScript 5.9 |
 | **构建** | Vite 8 |
 | **样式** | Tailwind CSS 4 + clsx + tailwind-merge |
-| **组件** | Base UI + Radix UI + shadcn/ui |
-| **状态** | Zustand + zustand-computed |
+| **组件** | Base UI + shadcn/ui |
+| **状态** | Zustand |
 | **路由** | React Router 7 |
-| **表单** | React Hook Form + Zod 4 |
+| **校验** | Zod 4 |
 | **数据库** | Dexie.js (IndexedDB) |
 | **测试** | Vitest + Testing Library |
-| **代码质量** | Biome |
+| **代码质量** | ESLint |
 | **图标** | Lucide React |
 | **日期** | date-fns |
 | **拖拽** | react-dnd |

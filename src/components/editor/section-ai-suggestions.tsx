@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useAIAuditStore } from "@/store/ai-audit-store"
-import { openAssistantChat } from "@/lib/ai-events"
+import { openAssistantChat } from "@/store/chat-trigger-store"
 import { useResumeStore } from "@/store/resume-store"
 import { COACH_PROMPTS } from "@/ai/coach-prompts"
 import { toast } from "sonner"
@@ -107,7 +107,11 @@ export function SectionAISuggestions({
             // 打开 AI 教练, 注入 section 上下文
             const sec = currentResume?.sections[issue.sectionIndex]
             const sectionInfo = sec ? `\n\n当前讨论的是「${sec.title}」板块。` : ""
-            const basePrompt = promptFor(issue.promptKey, issue, currentResume)
+            const basePrompt = promptFor(
+              issue.id.includes("summary") ? "summary" : undefined,
+              issue,
+              currentResume,
+            )
             openAssistantChat({ pendingMessage: basePrompt + sectionInfo })
             // 视为已处理 (下次重新评估)
             revalidate(issue.id)
@@ -348,7 +352,7 @@ function promptFor(
     )
   }
   if (key && key in COACH_PROMPTS) {
-    return COACH_PROMPTS[key]
+    return COACH_PROMPTS[key as keyof typeof COACH_PROMPTS]
   }
   return issue.description
 }

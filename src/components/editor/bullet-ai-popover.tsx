@@ -86,7 +86,7 @@ const ACTIONS: ActionMeta[] = [
   },
 ]
 
-export function BulletAIPopover({ original, onAccept, resumeId, target, children }: BulletAIPopoverProps) {
+export function BulletAIPopover({ original, onAccept, resumeId: _resumeId, target: _target, children }: BulletAIPopoverProps) {
   const navigate = useNavigate()
   const streamChat = useAIStore((s) => s.streamChat)
   const cancel = useAIStore((s) => s.cancel)

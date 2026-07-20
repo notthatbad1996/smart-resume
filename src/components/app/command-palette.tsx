@@ -200,7 +200,7 @@ export function CommandPalette({ open, onOpenChange, onOpenGenerate }: CommandPa
       shortcut: "G E",
       group: "导航",
       perform: () => {
-        const r = getFirstResume()
+        const r = resumes[0]
         if (r) {
           setCurrent(r.id)
           navigate(`/editor/${r.id}`)

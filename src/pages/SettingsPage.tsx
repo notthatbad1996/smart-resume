@@ -72,7 +72,7 @@ export function SettingsPage() {
       const ok = await currentProvider.validateKey(key, baseUrls[provider])
       setValid(ok)
       toast[ok ? "success" : "error"](ok ? "API Key 有效" : "API Key 无效或无法连接")
-    } catch (e) {
+    } catch {
       setValid(false)
       toast.error("校验失败")
     } finally {

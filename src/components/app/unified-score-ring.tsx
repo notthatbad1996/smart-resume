@@ -24,7 +24,7 @@ export function UnifiedScoreRing({
   score,
   size = "md",
   showLabel = true,
-  variant = "ring",
+  variant: _variant,
   breakdown,
   className,
 }: UnifiedScoreRingProps) {
@@ -63,7 +63,7 @@ export function UnifiedScoreRing({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{ring}</TooltipTrigger>
+      <TooltipTrigger render={ring} />
       <TooltipContent side="left" className="w-52 p-3 space-y-2">
         <div className="text-xs font-semibold text-foreground/80">评分详情</div>
         {breakdown.map((b) => (

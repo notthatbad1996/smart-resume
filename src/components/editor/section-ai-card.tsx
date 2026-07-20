@@ -11,7 +11,7 @@ interface SectionAICardProps {
   onJumpToIssue: (issue: ScoredIssue) => void
 }
 
-export function SectionAICard({ sectionIndex, issues, totalImpact, onJumpToIssue }: SectionAICardProps) {
+export function SectionAICard({ sectionIndex: _sectionIndex, issues, totalImpact, onJumpToIssue }: SectionAICardProps) {
   if (issues.length === 0) return null
 
   return (

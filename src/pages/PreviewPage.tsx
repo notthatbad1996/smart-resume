@@ -8,8 +8,6 @@ import {
   ArrowRight,
   LayoutTemplate,
   Download,
-  Eye,
-  EyeOff,
   Maximize2,
   Minimize2,
 } from "lucide-react"
@@ -130,8 +128,8 @@ export function PreviewPage() {
             <Select
               value={resume.id}
               onValueChange={(v) => {
-                setSelectedResumeId(v)
-                setCurrent(v)
+                setSelectedResumeId(v as string)
+                setCurrent(v as string)
               }}
             >
               <SelectTrigger className="h-8 w-44 text-xs" aria-label="选择简历">

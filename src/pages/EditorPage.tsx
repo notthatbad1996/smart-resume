@@ -19,7 +19,6 @@ import { useResumeHistoryStore } from "@/store/resume-history-store"
 import { useAutoSave } from "@/hooks/useAutoSave"
 import { Button } from "@/components/ui/button"
 
-import { calculateHealthScore } from "@/components/app/health-score"
 import { EmptyState } from "@/components/app/empty-state"
 import {
   FileText,
@@ -27,8 +26,11 @@ import {
   Plus,
   Upload,
 } from "lucide-react"
-import { customVersion } from "@/ai/prompts"
+import { customVersion, jdAnalysis } from "@/ai/prompts"
 import { ResumeSchema } from "@/types/resume"
+import { createBlankResume } from "@/data/factories"
+import { openAssistantChat } from "@/store/chat-trigger-store"
+import { useJDMatchStore } from "@/store/jd-match-store"
 import { toast } from "sonner"
 import { importResumeFromFile } from "@/lib/import-export"
 
@@ -58,7 +60,6 @@ export function EditorPage() {
   const [generateOpen, setGenerateOpen] = useState(false)
   const [previewSheetOpen, setPreviewSheetOpen] = useState(false)
   const [jdDialogOpen, setJDDialogOpen] = useState(false)
-  const [coachSheetOpen, setCoachSheetOpen] = useState(false)
 
   const [activeSectionIndex, setActiveSectionIndex] = useState<number | undefined>()
 
@@ -74,7 +75,6 @@ export function EditorPage() {
     () => resumes.find((r) => r.id === currentId) ?? null,
     [resumes, currentId],
   )
-  const healthScore = useMemo(() => calculateHealthScore(currentResume), [currentResume])
 
   // AI 体检: 简历变化时自动重跑 (1 秒防抖在 store 内部)
   // 注意: 不能在 effect cleanup 里 resetAudit, 否则每次编辑都会清空 dismissed
@@ -209,7 +209,7 @@ export function EditorPage() {
         }
       } else if (e.key === ".") {
         e.preventDefault()
-        setCoachSheetOpen((v) => !v)
+        openAssistantChat()
       } else if (e.key === "/") {
         e.preventDefault()
         setPreviewSheetOpen((v) => !v)
@@ -218,7 +218,6 @@ export function EditorPage() {
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentResume, updateResume, handlePrint])
 
   const handleAIRewrite = (
@@ -247,35 +246,11 @@ export function EditorPage() {
     })
   }
 
-  const handleNew = () => {
-    const id = crypto.randomUUID()
-    const now = new Date().toISOString()
-    addResume({
-      id,
-      name: "新简历",
-      sections: [
-        {
-          kind: "basic",
-          title: "基本信息",
-          fields: {
-            name: "",
-            title: "",
-            email: "",
-            phone: "",
-            location: "",
-            links: [],
-            summary: "",
-          },
-        },
-        { kind: "experience", title: "工作经历", items: [] },
-        { kind: "education", title: "教育背景", items: [] },
-        { kind: "skill", title: "技能", items: [] },
-      ],
-      meta: { templateId: "classic", createdAt: now, updatedAt: now },
-    })
-  }
+  const handleNew = useCallback(() => {
+    addResume(createBlankResume())
+  }, [addResume])
 
-  const handleImport = async () => {
+  const handleImport = useCallback(async () => {
     const r = await importResumeFromFile()
     if (r) {
       await addResume({ ...r, id: crypto.randomUUID() })
@@ -283,13 +258,14 @@ export function EditorPage() {
     } else {
       toast.error("文件格式有误, 请检查文件")
     }
-  }
+  }, [addResume])
 
   // === 空状态 Guard ===
   // 路由层已将 /editor → 重定向到首页，此处只捕获简历被删后 currentId 失效的场景
-  const emptyGuard = useMemo(() => {
-    if (resumes.length === 0 || !currentResume) {
-      return (
+  // 注意: 直接用条件判断而非 memo, 让 TS 在后续主流程中将 currentResume 收窄为非空
+  if (resumes.length === 0 || !currentResume) {
+    return (
+      <div className="h-full flex items-center justify-center">
         <EditorEmptyGuard
           key="select-resume"
           title="选择一份简历"
@@ -298,15 +274,6 @@ export function EditorPage() {
           onNew={handleNew}
           onImport={handleImport}
         />
-      )
-    }
-    return null
-  }, [resumes.length, currentResume, handleNew, handleImport])
-
-  if (emptyGuard) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        {emptyGuard}
         <GenerateDialog open={generateOpen} onOpenChange={setGenerateOpen} />
       </div>
     )
@@ -333,7 +300,7 @@ export function EditorPage() {
         onExportPDF={handlePrint}
         onJDMatch={() => setJDDialogOpen(true)}
         onGenerateVersion={() => setGenVersion(true)}
-        onCoach={() => setCoachSheetOpen(true)}
+        onCoach={() => openAssistantChat()}
         onSettings={() => navigate("/settings")}
       />
 
@@ -425,6 +392,31 @@ export function EditorPage() {
       )}
 
       <GenerateDialog open={generateOpen} onOpenChange={setGenerateOpen} />
+
+      {/* === JD 匹配分析 (产物型, 结果沉淀到 JD 匹配记录) === */}
+      {jdDialogOpen && (
+        <AIAnalysisDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setJDDialogOpen(false)
+          }}
+          title="JD 匹配分析"
+          needsInput
+          inputLabel="目标职位描述"
+          inputPlaceholder="粘贴目标 JD, 分析简历匹配度..."
+          promptBuilder={(jd) => jdAnalysis(currentResume, jd)}
+          onAccept={(resultText, jd) => {
+            useJDMatchStore.getState().saveMatch({
+              jdText: jd,
+              resumeId: currentResume.id,
+              resumeName: currentResume.name,
+              matchSummary: resultText,
+            })
+            toast.success("已保存 JD 匹配记录")
+          }}
+          acceptLabel="保存匹配记录"
+        />
+      )}
 
       {/* 小屏大纲浮动按钮（< xl 时显示） */}
       <SectionOutlineFAB />

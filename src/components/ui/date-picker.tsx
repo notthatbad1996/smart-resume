@@ -38,25 +38,27 @@ export function MonthPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className={cn(
-            "w-full justify-start gap-2 font-normal",
-            !value && "text-muted-foreground",
-          )}
-        >
-          <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground/60" />
-          <span className="truncate">
-            {isPresent
-              ? "至今"
-              : date
-                ? format(date, "yyyy年MM月", { locale: zhCN })
-                : (placeholder || "选择月份")}
-          </span>
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(
+              "w-full justify-start gap-2 font-normal",
+              !value && "text-muted-foreground",
+            )}
+          >
+            <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground/60" />
+            <span className="truncate">
+              {isPresent
+                ? "至今"
+                : date
+                  ? format(date, "yyyy年MM月", { locale: zhCN })
+                  : (placeholder || "选择月份")}
+            </span>
+          </Button>
+        }
+      />
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
@@ -68,9 +70,9 @@ export function MonthPicker({
             }
           }}
           captionLayout="dropdown"
-          fromYear={1980}
-          toYear={new Date().getFullYear() + 5}
-          initialFocus
+          startMonth={new Date(1980, 0)}
+          endMonth={new Date(new Date().getFullYear() + 5, 11)}
+          autoFocus
         />
         {allowPresent && (
           <div className="border-t border-border/60 p-2">

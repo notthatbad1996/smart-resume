@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { TagInput } from "@/components/app/tag-input"
 import { Plus } from "lucide-react"
-import { CardHeader } from "./ExperienceSection"
+import { ItemCardHeader } from "./item-card-header"
 import { ItemToolbar } from "./sortable-list"
 import type { Skill } from "@/types/resume"
 
@@ -69,7 +69,7 @@ export function SkillSection({ items, onChange, sectionIndex }: SkillSectionProp
         >
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between -mb-1 gap-2">
-              <CardHeader
+              <ItemCardHeader
                 index={index}
                 title={item.category}
                 subtitle={`${countSkills(item.items)} 项`}

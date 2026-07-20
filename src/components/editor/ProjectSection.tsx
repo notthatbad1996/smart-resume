@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Plus, Sparkles } from "lucide-react"
 import { BulletEditor } from "./BulletEditor"
-import { CardHeader } from "./ExperienceSection"
+import { ItemCardHeader } from "./item-card-header"
 import { EmptySectionAIDraft } from "./EmptySectionAIDraft"
 import { SectionAISuggestions } from "./section-ai-suggestions"
 import { TextareaWithAI } from "./textarea-with-ai"
@@ -52,7 +52,7 @@ export function ProjectSection({
         >
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between -mb-1 gap-2">
-              <CardHeader
+              <ItemCardHeader
                 index={index}
                 title={item.name}
                 subtitle={item.role}

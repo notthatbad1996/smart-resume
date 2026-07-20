@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react"
 import { useResumeStore } from "@/store/resume-store"
-import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -8,17 +7,16 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { HealthScore, calculateHealthScore, calculateHealthBreakdown } from "@/components/app/health-score"
+import { UnifiedScoreRing } from "@/components/app/unified-score-ring"
+import { calculateHealthScore, calculateHealthBreakdown } from "@/lib/resume-scoring"
 import {
   BarChart3,
-  X,
   Check,
   FileText,
   Briefcase,
   GraduationCap,
   Code2,
   Award,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -110,7 +108,7 @@ export function CompareDialog({ open, onOpenChange }: CompareDialogProps) {
                   {isSelected && <Check className="size-3" />}
                 </div>
                 <span className="truncate max-w-[120px]">{r.name}</span>
-                <HealthScore score={calculateHealthScore(r)} size="sm" variant="solid" showLabel={false} />
+                 <UnifiedScoreRing score={calculateHealthScore(r)} size="sm" variant="solid" showLabel={false} />
               </button>
             )
           })}
@@ -153,7 +151,7 @@ function CompareCard({ resume }: { resume: Resume }) {
           <span className="text-sm font-semibold truncate">{resume.name}</span>
         </div>
         <div className="flex items-center justify-center py-2">
-          <HealthScore score={score} size="md" variant="ring" showLabel />
+          <UnifiedScoreRing score={score} size="md" variant="ring" showLabel />
         </div>
       </div>
 

@@ -2,7 +2,8 @@ import { useNavigate } from "react-router-dom"
 import { useResumeStore } from "@/store/resume-store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { HealthScore, calculateHealthScore } from "@/components/app/health-score"
+import { UnifiedScoreRing } from "@/components/app/unified-score-ring"
+import { calculateHealthScore } from "@/lib/resume-scoring"
 import { EmptyState } from "@/components/app/empty-state"
 import { ResumeStatusBadge } from "@/components/app/resume-status-badge"
 import { GenerateDialog } from "@/components/dashboard/GenerateDialog"
@@ -577,7 +578,7 @@ function ResumeCard({
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-card/60 to-transparent pointer-events-none" />
         <div className="absolute top-3 right-3">
-          <HealthScore score={score} size="sm" showLabel={false} variant="solid" />
+          <UnifiedScoreRing score={score} size="sm" showLabel={false} variant="solid" />
         </div>
       </div>
 

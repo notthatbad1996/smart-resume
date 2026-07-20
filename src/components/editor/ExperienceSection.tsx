@@ -9,6 +9,7 @@ import { EmptySectionAIDraft } from "./EmptySectionAIDraft"
 import { SectionAISuggestions } from "./section-ai-suggestions"
 import { useResumeStore } from "@/store/resume-store"
 import { ItemToolbar } from "./sortable-list"
+import { ItemCardHeader } from "./item-card-header"
 import type { Experience } from "@/types/resume"
 
 interface ExperienceSectionProps {
@@ -55,7 +56,7 @@ export function ExperienceSection({
         >
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between -mb-1 gap-2">
-              <CardHeader
+              <ItemCardHeader
                 index={index}
                 title={item.company}
                 subtitle={item.role}
@@ -170,42 +171,6 @@ export function ExperienceSection({
         <Plus className="size-3.5" />
         添加工作经历
       </Button>
-    </div>
-  )
-}
-
-/**
- * 复用的卡片头: #编号 + 主标题(公司/学校/项目) + 副标题(职位/专业/角色)
- * 不再用图标表达板块类型 (板块类型已由 SectionWrapper 头部说明)
- *
- * 注意：删除按钮已移至 ItemToolbar 中，本组件只显示标题信息。
- */
-export function CardHeader({
-  index,
-  title,
-  subtitle,
-  placeholder,
-}: {
-  index: number
-  title?: string
-  subtitle?: string
-  placeholder: string
-}) {
-  return (
-    <div className="min-w-0 flex-1">
-      <div className="flex items-baseline gap-2">
-        <span className="font-mono text-[10px] text-muted-foreground/50 tabular-nums">
-          #{String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="text-sm font-semibold text-foreground truncate">
-          {title || placeholder}
-        </span>
-      </div>
-      {subtitle && (
-        <div className="text-[11px] text-muted-foreground mt-0.5 ml-7 truncate">
-          {subtitle}
-        </div>
-      )}
     </div>
   )
 }

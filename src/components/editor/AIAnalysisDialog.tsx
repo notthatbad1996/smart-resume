@@ -13,7 +13,6 @@ import { Label } from "@/components/ui/label"
 import { MiniMarkdown } from "@/components/app/mini-markdown"
 import { useAIStore } from "@/store/ai-store"
 import { useSettingsStore } from "@/store/settings-store"
-import { useResumeStore } from "@/store/resume-store"
 import {
   Loader2,
   Copy,
@@ -39,7 +38,7 @@ interface AIAnalysisDialogProps {
   inputPlaceholder?: string
   needsInput?: boolean
   promptBuilder: (input: string) => string
-  onAccept?: (result: string) => void
+  onAccept?: (result: string, input: string) => void
   acceptLabel?: string
   /** AI 活动类型 (用于记录) */
   activityType?:
@@ -90,7 +89,6 @@ export function AIAnalysisDialog({
       pendingRef.current = true
       setStarted(true)
       setResult("")
-      const rid = useResumeStore.getState().currentId ?? ""
       let res = ""
       try {
         for await (const chunk of streamChat(promptBuilder(promptInput))) {
@@ -347,7 +345,7 @@ export function AIAnalysisDialog({
             <Button
               variant="gold"
               onClick={() => {
-                onAccept(result)
+                onAccept(result, input)
                 onOpenChange(false)
               }}
             >

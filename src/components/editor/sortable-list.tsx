@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useRef, type ReactNode, type RefObject } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -69,7 +69,7 @@ export interface SortableListRenderProps<T> {
   /** 是否正在被拖拽 */
   isDragging: boolean
   /** DnD 容器 ref，必须绑定到 item 的最外层容器 */
-  dragRef: (el: HTMLDivElement | null) => void
+  dragRef: RefObject<HTMLDivElement | null>
   /** 上移 */
   moveUp: () => void
   /** 下移 */
@@ -146,8 +146,8 @@ function SortableListItem({
   index,
   type,
   onMove,
-  isFirst,
-  isLast,
+  isFirst: _isFirst,
+  isLast: _isLast,
   onDelete: _onDelete,
   children,
 }: {
@@ -158,7 +158,7 @@ function SortableListItem({
   isLast: boolean
   onDelete: () => void
   children: (props: {
-    ref: (el: HTMLDivElement | null) => void
+    ref: RefObject<HTMLDivElement | null>
     isDragging: boolean
   }) => ReactNode
 }) {

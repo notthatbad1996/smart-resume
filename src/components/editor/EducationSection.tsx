@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label"
 import { MonthPicker } from "@/components/ui/date-picker"
 import { Plus } from "lucide-react"
 import { BulletEditor } from "./BulletEditor"
-import { CardHeader } from "./ExperienceSection"
+import { ItemCardHeader } from "./item-card-header"
 import { SectionAISuggestions } from "./section-ai-suggestions"
 import { ItemToolbar } from "./sortable-list"
 import type { Education } from "@/types/resume"
@@ -42,7 +42,7 @@ export function EducationSection({ items, onChange, sectionIndex }: EducationSec
         >
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between -mb-1 gap-2">
-              <CardHeader
+              <ItemCardHeader
                 index={index}
                 title={item.school}
                 subtitle={item.major ? `${item.degree || ""} · ${item.major}`.trim() : item.degree}

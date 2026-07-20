@@ -82,7 +82,7 @@ export function GenerateDialog({ open, onOpenChange }: GenerateDialogProps) {
       onOpenChange(false)
       // 短暂延迟让 toast 显示
       setTimeout(() => navigate(`/editor/${resume.id}`), 200)
-    } catch (e) {
+    } catch {
       toast.error("生成失败, 请重试")
     } finally {
       setGenerating(false)

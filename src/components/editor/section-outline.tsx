@@ -115,7 +115,7 @@ function SectionDraggableRow({
   Icon,
   status,
   onToggle,
-  onJump,
+  onJump: _onJump,
   children,
 }: {
   index: number
@@ -277,7 +277,7 @@ function SectionDraggableRow({
 function ItemDraggableRow({
   sectionIndex,
   itemIndex,
-  kind,
+  kind: _kind,
   label,
   sublabel,
   Icon,

@@ -137,19 +137,6 @@ export function AssistantChat() {
     }
   }, [localMessages])
 
-  // 待发消息: 来自内联入口 (QuickAsk / OptimizePanel 的分析按钮等)。
-  // 用 store 的原子取走 takePending (读+清空一次完成),
-  // 这样无论 StrictMode 双调用还是 effect 复跑, 只有第一次能拿到非空 msg;
-  // 拿到后立刻 send, 不用 timer/cleanup 取消, 不再有时序吞发送。
-  useEffect(() => {
-    const msg = useChatTriggerStore.getState().takePending()
-    const meta = useChatTriggerStore.getState().takePendingMeta()
-    if (!open || !msg) return
-    void send(msg.trim(), meta ?? undefined)
-    // 依赖 pendingMessage 触发: pending 变了的重发不会拿到 (已清空), 安全
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingMessage, open])
-
   // 关闭时持久化
   useEffect(() => {
     if (!open) {
@@ -239,7 +226,7 @@ export function AssistantChat() {
           matchSummary: full,
         })
       }
-    } catch (e) {
+    } catch {
       setLocalMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
@@ -250,6 +237,19 @@ export function AssistantChat() {
       appendMessage(sessionId, { role: "assistant", content: "(生成中断, 请重试)" })
     }
   }
+
+  // 待发消息: 来自内联入口 (QuickAsk / OptimizePanel 的分析按钮等)。
+  // 用 store 的原子取走 takePending (读+清空一次完成),
+  // 这样无论 StrictMode 双调用还是 effect 复跑, 只有第一次能拿到非空 msg;
+  // 拿到后立刻 send, 不用 timer/cleanup 取消, 不再有时序吞发送。
+  useEffect(() => {
+    const msg = useChatTriggerStore.getState().takePending()
+    const meta = useChatTriggerStore.getState().takePendingMeta()
+    if (!open || !msg) return
+    void send(msg.trim(), meta ?? undefined)
+    // 依赖 pendingMessage 触发: pending 变了的重发不会拿到 (已清空), 安全
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingMessage, open])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {

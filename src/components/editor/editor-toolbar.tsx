@@ -113,7 +113,7 @@ export function EditorToolbar({
       <div className="mx-1.5 h-5 w-px bg-border/50 shrink-0" />
 
       {/* 模板选择 */}
-      <Select value={templateId} onValueChange={onTemplateChange}>
+      <Select value={templateId} onValueChange={(v) => onTemplateChange(v as string)}>
         <SelectTrigger className="h-7 text-xs w-[110px] lg:w-[130px]">
           <SelectValue>{TEMPLATE_NAMES[templateId]}</SelectValue>
         </SelectTrigger>

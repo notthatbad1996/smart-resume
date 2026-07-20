@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { calculateHealthScore } from "./health-score"
+import { calculateHealthScore } from "@/lib/resume-scoring"
 import type { Resume } from "@/types/resume"
 import { AlertCircle, FileEdit, Send, Sparkles } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
