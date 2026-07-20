@@ -34,7 +34,7 @@ export function LivePreview({
       const w = wrapper.clientWidth
       const cw = content.scrollWidth
       if (cw > 0) {
-        const s = Math.min(1, (w - GUTTER) / cw)
+        const s = Math.min(1, Math.max(0.01, (w - GUTTER) / cw))
         setFitScale(s)
         setFitHeight(content.scrollHeight * s + TOP_PAD)
       }
