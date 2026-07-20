@@ -27,6 +27,7 @@ import type { ResumeSection } from "@/types/resume"
 import { EmptyState } from "@/components/app/empty-state"
 import { SECTION_TEMPLATES, getTemplatesForKind } from "@/data/section-templates"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
 interface EditorFormProps {
   onAIRewrite?: (
@@ -273,21 +274,18 @@ function AuditSummaryBanner() {
   return (
     <div
       className={cn(
-        "rounded-xl border px-3.5 py-2.5 flex items-center gap-3",
+        "rounded-lg border px-3 py-1.5 flex items-center gap-2 text-xs",
         hasIssues
-          ? "border-accent/30 bg-gradient-to-r from-accent/8 to-transparent"
-          : "border-success/30 bg-success/5",
+          ? "border-accent/25 bg-accent/5"
+          : "border-success/25 bg-success/5",
       )}
     >
-      <span
-        className={cn(
-          "size-7 rounded-lg flex items-center justify-center shrink-0",
-          hasIssues ? "bg-accent/15 text-accent" : "bg-success/15 text-success",
-        )}
-      >
-        {hasIssues ? <Sparkles className="size-3.5" /> : <Check className="size-3.5" />}
-      </span>
-      <div className="flex-1 min-w-0 text-xs">
+      {hasIssues ? (
+        <Sparkles className="size-3.5 text-accent shrink-0" />
+      ) : (
+        <Check className="size-3.5 text-success shrink-0" />
+      )}
+      <div className="flex-1 min-w-0">
         {hasIssues ? (
           <>
             <span className="font-semibold text-foreground">
@@ -313,7 +311,6 @@ function AuditSummaryBanner() {
               (r) => r.id === useResumeStore.getState().currentId,
             )
             if (resume) {
-              // 重置 dismissed 并强制重跑, 重新计算 issues
               useAIAuditStore.setState({ dismissed: new Set(), issues: [] })
               useAIAuditStore.getState().runAudit(resume, { force: true })
             }
