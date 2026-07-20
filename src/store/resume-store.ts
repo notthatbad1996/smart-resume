@@ -18,6 +18,8 @@ interface ResumeState {
   editResume: (r: Resume) => void
   deleteResume: (id: string) => Promise<void>
   duplicateResume: (id: string, name?: string) => Promise<void>
+  /** AI 改写单条要点 (自动推入撤销快照) */
+  applyBulletRewrite: (sectionIndex: number, itemIndex: number, bulletIndex: number, rewritten: string) => void
 }
 
 export const useResumeStore = create<ResumeState>((set, get) => ({
@@ -84,5 +86,25 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     }
     await db.putResume(copy)
     set((st) => ({ resumes: [...st.resumes, copy], currentId: copy.id }))
+  },
+
+  applyBulletRewrite: (sectionIndex, itemIndex, bulletIndex, rewritten) => {
+    const state = get()
+    const resume = state.resumes.find((r) => r.id === state.currentId)
+    if (!resume) return
+    const section = resume.sections[sectionIndex]
+    if (section.kind !== "experience" && section.kind !== "project") return
+    const items = [...(section.items as unknown as { bullets: string[] }[])]
+    const item = { ...items[itemIndex] }
+    item.bullets = [...item.bullets]
+    item.bullets[bulletIndex] = rewritten
+    items[itemIndex] = item
+    const newSections = [...resume.sections]
+    newSections[sectionIndex] = { ...section, items } as typeof section
+    get().editResume({
+      ...resume,
+      sections: newSections,
+      meta: { ...resume.meta, updatedAt: new Date().toISOString() },
+    })
   },
 }))

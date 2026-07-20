@@ -220,32 +220,6 @@ export function EditorPage() {
     return () => window.removeEventListener("keydown", handler)
   }, [currentResume, updateResume, handlePrint])
 
-  const handleAIRewrite = (
-    sectionIndex: number,
-    itemIndex: number,
-    bulletIndex: number,
-    rewritten: string,
-  ) => {
-    if (!currentResume) return
-    const section = currentResume.sections[sectionIndex]
-    if (section.kind !== "experience" && section.kind !== "project") return
-    const items = [...section.items] as Array<{ bullets: string[] }>
-    const item = items[itemIndex]
-    items[itemIndex] = {
-      ...item,
-      bullets: item.bullets.map((b: string, i: number) =>
-        i === bulletIndex ? rewritten : b,
-      ),
-    }
-    const newSections = [...currentResume.sections] as typeof currentResume.sections
-    newSections[sectionIndex] = { ...section, items } as typeof section
-    editResume({
-      ...currentResume,
-      sections: newSections,
-      meta: { ...currentResume.meta, updatedAt: new Date().toISOString() },
-    })
-  }
-
   const handleNew = useCallback(() => {
     addResume(createBlankResume())
   }, [addResume])
@@ -313,10 +287,10 @@ export function EditorPage() {
         <PanelGroup
           panels={isXl ? [
             { id: "outline", content: <aside className="h-full flex flex-col overflow-hidden border-r border-border/60"><SectionOutline /></aside>, defaultWidth: 0.18, minWidth: 0.12, maxWidth: 0.28 },
-            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onAIRewrite={handleAIRewrite} onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.45, minWidth: 0.30, maxWidth: 0.65 },
+            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.45, minWidth: 0.30, maxWidth: 0.65 },
             { id: "preview", content: <aside className="h-full flex flex-col overflow-hidden border-l border-border/60"><LivePreview resume={currentResume} templateId={currentResume?.meta.templateId ?? "classic"} activeSectionIndex={activeSectionIndex} /></aside>, defaultWidth: 0.37, minWidth: 0.22, maxWidth: 0.50 },
           ] : [
-            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 border-r border-border/60 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onAIRewrite={handleAIRewrite} onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.55, minWidth: 0.35, maxWidth: 0.65 },
+            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 border-r border-border/60 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.55, minWidth: 0.35, maxWidth: 0.65 },
             { id: "preview", content: <aside className="h-full flex flex-col overflow-hidden"><LivePreview resume={currentResume} templateId={currentResume?.meta.templateId ?? "classic"} activeSectionIndex={activeSectionIndex} /></aside>, defaultWidth: 0.45, minWidth: 0.28, maxWidth: 0.55 },
           ]}
           storageKey={isXl ? "editor-layout-3col" : "editor-layout-2col"}
@@ -325,7 +299,6 @@ export function EditorPage() {
         <div className="flex-1 min-h-0 overflow-auto px-4 sm:px-6 py-5">
           <div className="max-w-3xl mx-auto">
             <EditorForm
-              onAIRewrite={handleAIRewrite}
               onJumpToSection={jumpToSection}
               onJumpToItem={jumpToItem}
             />

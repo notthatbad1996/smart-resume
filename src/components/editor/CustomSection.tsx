@@ -1,5 +1,6 @@
 import type { CustomItem } from "@/types/resume"
 import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
 import { TextareaWithAI } from "./textarea-with-ai"
 import { Button } from "@/components/ui/button"
 import { Plus, ChevronUp, ChevronDown, Trash2 } from "lucide-react"
@@ -40,12 +41,11 @@ export function CustomSection({ title, items = [], onTitleChange, onChange }: Cu
         <Label className="text-[11px] text-muted-foreground mb-1.5 block">
           模块名称
         </Label>
-        <input
+        <Input
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder="自定义模块名称"
-          className="flex h-9 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
 
@@ -58,27 +58,18 @@ export function CustomSection({ title, items = [], onTitleChange, onChange }: Cu
           >
             <div className="flex items-center justify-end gap-0.5">
               {items.length > 1 && i > 0 && (
-                <button
-                  onClick={() => moveItem(i, i - 1)}
-                  className="size-6 rounded flex items-center justify-center text-muted-foreground/50 hover:text-foreground hover:bg-secondary"
-                >
+                <Button variant="ghost" size="icon-xs" onClick={() => moveItem(i, i - 1)}>
                   <ChevronUp className="size-3" />
-                </button>
+                </Button>
               )}
               {items.length > 1 && i < items.length - 1 && (
-                <button
-                  onClick={() => moveItem(i, i + 1)}
-                  className="size-6 rounded flex items-center justify-center text-muted-foreground/50 hover:text-foreground hover:bg-secondary"
-                >
+                <Button variant="ghost" size="icon-xs" onClick={() => moveItem(i, i + 1)}>
                   <ChevronDown className="size-3" />
-                </button>
+                </Button>
               )}
-              <button
-                onClick={() => removeItem(i)}
-                className="size-6 rounded flex items-center justify-center text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10"
-              >
+              <Button variant="ghost" size="icon-xs" onClick={() => removeItem(i)} className="text-muted-foreground hover:text-destructive">
                 <Trash2 className="size-3" />
-              </button>
+              </Button>
             </div>
             <TextareaWithAI
               value={item.content}

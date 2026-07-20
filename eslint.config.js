@@ -37,6 +37,8 @@ export default defineConfig([
       "react-hooks/set-state-in-effect": "warn",
       // react-dnd 官方 ref 组合写法 drag(drop(ref)) 会被误报, 降警告
       "react-hooks/refs": "warn",
+      // react-dnd 的 ref 变量修改也在渲染期, 与 immutability 规则冲突
+      "react-hooks/immutability": "warn",
       // 组件文件混出工具函数 (shouldShowOnboarding 等), 降警告后续拆分
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },

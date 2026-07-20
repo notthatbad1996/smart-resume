@@ -74,7 +74,7 @@ export function SectionWrapper({
       <header className="flex items-center gap-1.5 px-3 py-2 border-b border-border/60 bg-gradient-to-b from-secondary/30 to-transparent group/header">
         <CollapsibleTrigger className="flex items-center gap-1.5 flex-1 min-w-0 text-left cursor-pointer">
           <ChevronRight className="size-3 text-muted-foreground/50 transition-transform data-open:rotate-90 shrink-0" />
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground truncate">
+          <h3 className="text-xs font-semibold text-muted-foreground truncate">
             {title}
           </h3>
           {badge && (

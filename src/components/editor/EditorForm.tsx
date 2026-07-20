@@ -18,11 +18,9 @@ import { SectionAISuggestions } from "./section-ai-suggestions"
 import { getSectionCompletion, getSectionHint } from "@/lib/resume-scoring"
 import { useAIAuditStore } from "@/store/ai-audit-store"
 import { BasicSection } from "./BasicSection"
-import { EducationSection } from "./EducationSection"
-import { ExperienceSection } from "./ExperienceSection"
-import { ProjectSection } from "./ProjectSection"
-import { SkillSection } from "./SkillSection"
 import { CustomSection } from "./CustomSection"
+import { ItemListEditor } from "./form/item-list-editor"
+import { experienceConfig, educationConfig, projectConfig, skillConfig } from "./form/section-configs"
 import type { ResumeSection } from "@/types/resume"
 import { EmptyState } from "@/components/app/empty-state"
 import { SECTION_TEMPLATES, getTemplatesForKind } from "@/data/section-templates"
@@ -30,12 +28,6 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 interface EditorFormProps {
-  onAIRewrite?: (
-    sectionIndex: number,
-    itemIndex: number,
-    bulletIndex: number,
-    rewritten: string,
-  ) => void
   onJumpToSection?: (sectionIndex: number) => void
   onJumpToItem?: (sectionIndex: number, itemIndex: number) => void
 }
@@ -52,7 +44,7 @@ const SECTION_PRESETS: Array<{
   { kind: "custom", label: "自定义", icon: AlignLeft },
 ]
 
-export function EditorForm({ onAIRewrite, onJumpToSection, onJumpToItem }: EditorFormProps) {
+export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
   const resume = useResumeStore((s) => {
     if (!s.currentId) return null
     return s.resumes.find((r) => r.id === s.currentId) ?? null
@@ -137,50 +129,14 @@ export function EditorForm({ onAIRewrite, onJumpToSection, onJumpToItem }: Edito
             onChange={(fields) => updateSection(index, { ...section, fields })}
           />
         )
-      case "education":
-        return (
-          <EducationSection
-            items={section.items}
-            onChange={(items) => updateSection(index, { ...section, items })}
-            sectionIndex={index}
-          />
-        )
       case "experience":
-        return (
-          <ExperienceSection
-            items={section.items}
-            onChange={(items) => updateSection(index, { ...section, items })}
-            onAIRewrite={
-              onAIRewrite
-                ? (itemIndex, bulletIndex, text) =>
-                    onAIRewrite(index, itemIndex, bulletIndex, text)
-                : undefined
-            }
-            sectionIndex={index}
-          />
-        )
+        return <ItemListEditor sectionIndex={index} config={experienceConfig as any} />
+      case "education":
+        return <ItemListEditor sectionIndex={index} config={educationConfig as any} />
       case "project":
-        return (
-          <ProjectSection
-            items={section.items}
-            onChange={(items) => updateSection(index, { ...section, items })}
-            onAIRewrite={
-              onAIRewrite
-                ? (itemIndex, bulletIndex, text) =>
-                    onAIRewrite(index, itemIndex, bulletIndex, text)
-                : undefined
-            }
-            sectionIndex={index}
-          />
-        )
+        return <ItemListEditor sectionIndex={index} config={projectConfig as any} />
       case "skill":
-        return (
-          <SkillSection
-            items={section.items}
-            onChange={(items) => updateSection(index, { ...section, items })}
-            sectionIndex={index}
-          />
-        )
+        return <ItemListEditor sectionIndex={index} config={skillConfig as any} />
       case "custom":
         return (
           <CustomSection
@@ -226,7 +182,7 @@ export function EditorForm({ onAIRewrite, onJumpToSection, onJumpToItem }: Edito
 
       {/* 添加板块 */}
       <div className="rounded-xl border-2 border-dashed border-border/60 bg-secondary/20 p-4">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground mb-3 px-1 flex items-center gap-1.5">
+        <div className="text-[11px] font-semibold text-muted-foreground mb-3 px-1 flex items-center gap-1.5">
           <Plus className="size-3" />
           添加板块
         </div>
@@ -343,13 +299,9 @@ function AddSectionButton({
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
-  // 简单的 hover 展开
+  // 点击展开/收起
   return (
-    <div
-      ref={wrapRef}
-      className="relative"
-      onMouseLeave={() => setOpen(false)}
-    >
+    <div ref={wrapRef} className="relative">
       <button
         onClick={() => {
           if (templates.length > 0) {
@@ -358,6 +310,7 @@ function AddSectionButton({
             onSelect(null)
           }
         }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
         className="w-full group flex flex-col items-center gap-1.5 px-3 py-3 rounded-lg border border-transparent hover:border-border hover:bg-card transition-all"
       >
         <span className="size-8 rounded-md bg-background border border-border/60 flex items-center justify-center group-hover:border-accent/40 group-hover:bg-accent/5 transition-colors">
