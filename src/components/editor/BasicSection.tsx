@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { X, Plus, Link2, Check, AlertCircle, User, FileText, AtSign, Lightbulb } from "lucide-react"
@@ -60,6 +59,7 @@ export function BasicSection({ fields, onChange }: BasicSectionProps) {
         description="招聘方最先看到的"
         count={`${basicFilled}/${basicFieldsCount}`}
         complete={basicFilled === basicFieldsCount}
+        hideHeader
       >
         <div className="grid grid-cols-2 gap-3">
           <SmartField
@@ -123,7 +123,6 @@ export function BasicSection({ fields, onChange }: BasicSectionProps) {
         description="2-3 句话讲清你是谁, 你的核心能力"
         count={summaryLen === 0 ? "空" : `${summaryLen} 字`}
         complete={summaryOk}
-        completeHint="长度合适"
       >
         <TextareaWithAI
           value={fields.summary ?? ""}
@@ -142,7 +141,6 @@ export function BasicSection({ fields, onChange }: BasicSectionProps) {
         description="GitHub / 掘金 / 博客 / 作品集等"
         count={`${linksCount} 项`}
         complete={linksCount > 0}
-        completeHint={linksCount > 0 ? `${linksCount} 个链接` : "可选, 强烈建议加"}
       >
         <div className="space-y-2">
           {fields.links.map((link, i) => (
@@ -199,7 +197,7 @@ function FieldGroup({
   description,
   count,
   complete,
-  completeHint,
+  hideHeader = false,
   children,
 }: {
   icon: typeof User
@@ -207,40 +205,42 @@ function FieldGroup({
   description: string
   count: string
   complete?: boolean
-  completeHint?: string
+  hideHeader?: boolean
   children: React.ReactNode
 }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2.5">
-        <div
-          className={cn(
-            "size-7 rounded-md flex items-center justify-center shrink-0",
-            complete ? "bg-success/15 text-success" : "bg-secondary text-muted-foreground",
-          )}
-        >
-          {complete ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold text-foreground">{title}</span>
-            {complete && (
-              <span className="text-[10px] font-medium text-success">已完善</span>
+      {!hideHeader && (
+        <div className="flex items-center gap-2.5">
+          <div
+            className={cn(
+              "size-7 rounded-md flex items-center justify-center shrink-0",
+              complete ? "bg-success/15 text-success" : "bg-secondary text-muted-foreground",
             )}
+          >
+            {complete ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}
           </div>
-          <div className="text-[10px] text-muted-foreground">{description}</div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm font-semibold text-foreground">{title}</span>
+              {complete && (
+                <span className="text-[10px] font-medium text-success">已完善</span>
+              )}
+            </div>
+            <div className="text-[10px] text-muted-foreground">{description}</div>
+          </div>
+          <div
+            className={cn(
+              "text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0",
+              complete
+                ? "bg-success/15 text-success"
+                : "bg-secondary text-muted-foreground",
+            )}
+          >
+            {count}
+          </div>
         </div>
-        <div
-          className={cn(
-            "text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0",
-            complete
-              ? "bg-success/15 text-success"
-              : "bg-secondary text-muted-foreground",
-          )}
-        >
-          {complete && completeHint ? completeHint : count}
-        </div>
-      </div>
+      )}
       {children}
     </div>
   )

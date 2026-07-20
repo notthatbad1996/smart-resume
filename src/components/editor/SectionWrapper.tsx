@@ -109,14 +109,16 @@ export function SectionWrapper({
               {completionState === "done" ? (
                 <Check className="size-3" strokeWidth={2.5} />
               ) : (
-                <Circle
-                  className={cn(
-                    "size-2.5 fill-current",
-                    completionState === "empty" && "opacity-30",
-                  )}
-                />
+                <>
+                  <Circle
+                    className={cn(
+                      "size-2.5 fill-current",
+                      completionState === "empty" && "opacity-30",
+                    )}
+                  />
+                  {hint && <span className="hidden sm:inline">{hint}</span>}
+                </>
               )}
-              {hint && <span className="hidden sm:inline">{hint}</span>}
             </span>
           )}
         </CollapsibleTrigger>
