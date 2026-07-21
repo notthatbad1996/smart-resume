@@ -779,13 +779,14 @@ export function SectionOutline() {
 
 function BasicInfoCard({ sections, resume }: { sections: readonly ResumeSection[]; resume: Resume | null }) {
   const basic = sections.find((s) => s.kind === "basic")
-  const filledCount = [fields.email, fields.phone, fields.location].filter(Boolean).length
-  const [collapsed, setCollapsed] = useState(filledCount < 2)
+  const [collapsed, setCollapsed] = useState(false)
+
   if (!basic || basic.kind !== "basic") return null
   const { fields } = basic
   const hasAny = fields.name || fields.title || fields.email || fields.phone || fields.location
   if (!hasAny) return null
 
+  const filledCount = [fields.email, fields.phone, fields.location].filter(Boolean).length
   const health = resume ? calculateHealthScore(resume) : 0
 
   return (
