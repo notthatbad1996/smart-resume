@@ -37,11 +37,11 @@ export function SectionOutline() {
   if (!resume) return null
 
   return (
-    <div className="h-full flex flex-col select-none text-xs bg-gradient-to-b from-background to-cream/30">
+    <div className="h-full flex flex-col select-none text-xs bg-background">
       <ScrollArea className="flex-1">
         <div className="py-2">
           {sectionIndices.length > 0 && (
-            <ul className="space-y-3 px-2" role="listbox" aria-label="板块列表">
+            <ul className="space-y-4 px-3" role="listbox" aria-label="板块列表">
               {sectionIndices.map((index) => {
                 const section = sections[index]
                 const completion = getSectionCompletion(resume, index)

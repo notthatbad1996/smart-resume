@@ -68,18 +68,18 @@ export function ItemRow({
   drag(drop(ref))
 
   return (
-    <div ref={ref} className={cn("transition-all duration-100", isDragging && "opacity-40")}>
+    <div ref={ref} className={cn("transition-colors", isDragging && "opacity-40")}>
       <button
         onClick={onClick}
-        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left text-muted-foreground/60 hover:text-foreground rounded-lg border bg-card border-border/40 hover:border-border/60 hover:shadow-sm transition-all duration-100 group"
+        className="w-full flex items-center gap-2 py-1 text-xs text-left text-foreground/65 hover:text-foreground/90 hover:bg-cream transition-colors duration-100 group rounded-sm"
       >
-          <Icon className="size-4 shrink-0 text-muted-foreground/30 group-hover:text-accent/60 transition-colors" />
-          <span className="flex-1 truncate font-medium">{label}</span>
-        {meta && <span className="text-[10px] tabular-nums text-muted-foreground/35 truncate max-w-[100px] shrink-0">{meta}</span>}
-        {sublabel && <span className="text-[10px] text-muted-foreground/35 truncate max-w-[90px]">{sublabel}</span>}
+        <Icon className="size-3 shrink-0 text-muted-foreground/30" />
+        <span className="flex-1 truncate">{label}</span>
+        {meta && <span className="text-[10px] tabular-nums text-muted-foreground/40 truncate max-w-[100px] shrink-0">{meta}</span>}
+        {sublabel && <span className="text-[10px] text-muted-foreground/40 truncate max-w-[90px]">{sublabel}</span>}
         <button
           onClick={(e) => { e.stopPropagation(); onDelete?.() }}
-          className="opacity-0 group-hover:opacity-100 size-4 flex items-center justify-center rounded-sm text-muted-foreground/30 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors shrink-0"
+          className="opacity-0 group-hover:opacity-100 size-4 flex items-center justify-center rounded text-muted-foreground/30 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors shrink-0"
         >
           <X className="size-2.5" />
         </button>
