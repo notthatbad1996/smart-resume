@@ -156,11 +156,11 @@ export function CustomView({
 /** 根据 section.kind 分发到对应渲染器 */
 export function BasicView({
   section,
-  theme,
+  theme: _theme,
   fonts,
 }: {
   section: { kind: "basic"; title: string; fields: BasicInfo }
-  theme: TemplateTheme
+  theme?: TemplateTheme
   fonts?: { name: number; title: number; body: number }
 }) {
   return (
