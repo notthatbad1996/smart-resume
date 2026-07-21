@@ -90,14 +90,14 @@ export function SectionRow({
       <button
         onClick={onToggle}
         className={cn(
-          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2 text-left text-sm transition-colors duration-150",
-          isActive && "bg-accent/[0.07]",
-          !isActive && "hover:bg-cream",
-          hasCritical && "bg-destructive/[0.04] hover:bg-destructive/[0.08]",
+          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2.5 text-left text-sm transition-all duration-150 rounded-lg border",
+          isActive && "bg-card border-accent/30 shadow-sm",
+          !isActive && "bg-card/80 border-border/40 hover:bg-card hover:border-border/70 hover:shadow-sm",
+          hasCritical && "border-destructive/20 hover:border-destructive/30",
         )}
         title={hint}
       >
-        {isActive && <span className="absolute left-0 top-1 bottom-0 w-[3px] bg-accent rounded-r-full" />}
+        {isActive && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-accent rounded-r-full" />}
 
         <span className="flex items-center justify-center size-6 shrink-0 cursor-grab active:cursor-grabbing text-border/40 hover:text-muted-foreground/60 rounded transition-colors">
           <GripVertical className="size-3" />

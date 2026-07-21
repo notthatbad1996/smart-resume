@@ -56,7 +56,7 @@ export function SectionOutline() {
                   </button>
                 </div>
               )}
-              <ul className="px-1.5" role="listbox" aria-label="板块列表">
+              <ul className="space-y-1.5 px-1.5" role="listbox" aria-label="板块列表">
                 {sectionIndices.map((index) => {
                   const section = sections[index]
                   const completion = getSectionCompletion(resume, index)
@@ -116,11 +116,11 @@ export function SectionOutline() {
                             isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0",
                           )}>
                             {section.kind === "basic" ? (
-                              <div className="ml-8 mt-0.5 mb-0.5 border-l border-border/10 pl-2.5 space-y-0.5">
+                              <div className="ml-3 mt-1.5 mb-1 space-y-1">
                                 {(Object.entries((section as { fields: Record<string, unknown> }).fields) as [string, unknown][]).filter(([k, v]) => v && typeof v === "string" && k !== "summary").map(([key, val]) => (
-                                  <div key={key} className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/60 rounded-sm">
-                                    <span className="text-[10px] text-muted-foreground/35 w-8 shrink-0">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
-                                    <span className="truncate">{val as string}</span>
+                                  <div key={key} className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-muted-foreground/60 rounded-md border border-border/30 bg-card/50">
+                                    <span className="text-[10px] text-muted-foreground/40 w-10 shrink-0 font-medium">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
+                                    <span className="truncate text-foreground/70">{val as string}</span>
                                   </div>
                                 ))}
                               </div>
