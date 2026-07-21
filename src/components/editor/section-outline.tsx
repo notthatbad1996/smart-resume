@@ -19,6 +19,9 @@ import {
   School,
   Wrench,
   GripVertical,
+  Plus,
+  Copy,
+  Trash2,
   type LucideIcon,
 } from "lucide-react"
 import type { ResumeSection } from "@/types/resume"
@@ -100,6 +103,32 @@ function scrollTo(el: Element | null) {
   }, 1400)
 }
 
+function createBlankItem(kind: string): Record<string, unknown> {
+  const id = crypto.randomUUID()
+  switch (kind) {
+    case "experience": return { id, company: "", role: "", startDate: "", endDate: "", bullets: [] }
+    case "education": return { id, school: "", major: "", degree: "", startDate: "", endDate: "", highlights: [] }
+    case "project": return { id, name: "", role: "", description: "", bullets: [], link: "" }
+    case "skill": return { id, category: "", items: [] }
+    default: return { id, content: "" }
+  }
+}
+
+function SectionProgressBar({ completion }: { completion: number }) {
+  const color =
+    completion < 20 ? "bg-red-400/60" :
+    completion < 60 ? "bg-amber-400/60" :
+    "bg-emerald-400/60"
+  return (
+    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-border/10 rounded-full overflow-hidden">
+      <div
+        className={`h-full rounded-full transition-all duration-500 ${color}`}
+        style={{ width: `${completion}%` }}
+      />
+    </div>
+  )
+}
+
 /* ───────── SectionDraggableRow ───────── */
 
 function SectionDraggableRow({
@@ -116,6 +145,10 @@ function SectionDraggableRow({
   status,
   onToggle,
   onJump: _onJump,
+  itemCount,
+  onAddItem,
+  onDuplicate,
+  onDelete,
   children,
 }: {
   index: number
@@ -131,6 +164,10 @@ function SectionDraggableRow({
   status: "done" | "empty" | "progress"
   onToggle: () => void
   onJump: () => void
+  itemCount?: string
+  onAddItem?: () => void
+  onDuplicate?: () => void
+  onDelete?: () => void
   children: React.ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -197,7 +234,7 @@ function SectionDraggableRow({
         <button
           onClick={onToggle}
           className={cn(
-            "relative flex-1 flex items-center gap-2 px-2 py-2 rounded-md text-left text-sm transition-all duration-150 group min-w-0",
+            "relative overflow-hidden flex-1 flex items-center gap-2 px-2 py-2 rounded-md text-left text-sm transition-all duration-150 group min-w-0",
             isActive
               ? "bg-accent/8 shadow-sm"
               : "hover:bg-secondary/80",
@@ -240,6 +277,12 @@ function SectionDraggableRow({
             {section.title}
           </span>
 
+          {itemCount !== undefined && (
+            <span className="text-[10px] text-muted-foreground/50 shrink-0 mr-1">
+              {itemCount}
+            </span>
+          )}
+
           {completion >= 100 ? (
             <Check className="size-3 text-success/70 shrink-0" strokeWidth={2.5} />
           ) : (
@@ -263,6 +306,35 @@ function SectionDraggableRow({
               {issueCount}
             </span>
           )}
+
+          {/* hover 操作区 */}
+          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
+            {showItems && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onAddItem?.() }}
+                className="pointer-events-auto size-5 rounded-sm hover:bg-accent/20 flex items-center justify-center text-muted-foreground/40 hover:text-accent transition-colors"
+                title="添加条目"
+              >
+                <Plus className="size-3" />
+              </button>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); onDuplicate?.() }}
+              className="pointer-events-auto size-5 rounded-sm hover:bg-accent/20 flex items-center justify-center text-muted-foreground/40 hover:text-accent transition-colors"
+              title="复制板块"
+            >
+              <Copy className="size-3" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete?.() }}
+              className="pointer-events-auto size-5 rounded-sm hover:bg-destructive/20 flex items-center justify-center text-muted-foreground/40 hover:text-destructive transition-colors"
+              title="删除板块"
+            >
+              <Trash2 className="size-3" />
+            </button>
+          </div>
+
+          <SectionProgressBar completion={completion} />
         </button>
       </div>
 
@@ -412,6 +484,34 @@ export function SectionOutline() {
     )
   }
 
+  const addItem = (section: ResumeSection, index: number) => {
+    if (!resume || !('items' in section)) return
+    const blank = createBlankItem(section.kind)
+    const items = [...section.items, blank]
+    const nextSections = [...resume.sections]
+    nextSections[index] = { ...section, items } as ResumeSection
+    editResume({ ...resume, sections: nextSections, meta: { ...resume.meta, updatedAt: new Date().toISOString() } })
+  }
+
+  const duplicateSection = (index: number) => {
+    if (!resume) return
+    const section = resume.sections[index]
+    const copy = JSON.parse(JSON.stringify(section)) as ResumeSection
+    copy.id = crypto.randomUUID()
+    if ('items' in copy) {
+      copy.items = copy.items.map((item: { id: string }) => ({ ...item, id: crypto.randomUUID() }))
+    }
+    const nextSections = [...resume.sections]
+    nextSections.splice(index + 1, 0, copy)
+    editResume({ ...resume, sections: nextSections, meta: { ...resume.meta, updatedAt: new Date().toISOString() } })
+  }
+
+  const deleteSection = (index: number) => {
+    if (!resume || resume.sections.length <= 1) return
+    const nextSections = resume.sections.filter((_, i) => i !== index)
+    editResume({ ...resume, sections: nextSections, meta: { ...resume.meta, updatedAt: new Date().toISOString() } })
+  }
+
   // 确保 sections 变化后更新展开状态
   const sectionIndices = useMemo(() => sections.map((_, i) => i), [sections])
 
@@ -479,6 +579,9 @@ export function SectionOutline() {
 
                 const status = completion >= 100 ? "done" : completion === 0 ? "empty" : "progress"
                 const showItems = hasItems(section)
+                const itemCount = section.kind !== "basic"
+                  ? `${(section as { items: unknown[] }).items?.length ?? 0}段`
+                  : undefined
                 const isExpanded = expandedItems.has(index)
 
                 return (
@@ -500,6 +603,10 @@ export function SectionOutline() {
                         else jumpTo(index)
                       }}
                       onJump={() => jumpTo(index)}
+                      itemCount={itemCount}
+                      onAddItem={showItems ? () => addItem(section, index) : undefined}
+                      onDuplicate={() => duplicateSection(index)}
+                      onDelete={() => deleteSection(index)}
                     >
                       {/* 子条目列表 */}
                       {showItems && (
