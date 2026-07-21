@@ -90,7 +90,7 @@ export function SectionRow({
       <button
         onClick={onToggle}
         className={cn(
-          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2 text-left text-sm transition-colors duration-150",
+          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2 text-left text-sm transition-colors duration-150 group",
           isActive && "bg-accent/[0.07]",
           !isActive && "hover:bg-cream",
           hasCritical && "bg-destructive/[0.04] hover:bg-destructive/[0.08]",
