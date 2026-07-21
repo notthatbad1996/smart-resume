@@ -68,10 +68,10 @@ export function ItemRow({
   drag(drop(ref))
 
   return (
-    <div ref={ref} className={cn("transition-colors", isDragging && "opacity-40")}>
+    <div ref={ref} className={cn("transition-all duration-100", isDragging && "opacity-40")}>
       <button
         onClick={onClick}
-        className="w-full flex items-center gap-2 px-2 py-1 text-xs text-left text-muted-foreground/60 hover:text-foreground hover:bg-cream transition-colors duration-100 group rounded-sm"
+        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs text-left text-muted-foreground/60 hover:text-foreground rounded-md border bg-card border-border/40 hover:border-border/60 hover:shadow-sm transition-all duration-100 group"
       >
         <Icon className="size-3 shrink-0 text-muted-foreground/30 group-hover:text-accent/60 transition-colors" />
         <span className="flex-1 truncate">{label}</span>

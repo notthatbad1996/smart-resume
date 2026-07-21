@@ -135,7 +135,7 @@ export function SectionRow({
 
         <ProgressBar completion={completion} />
       </div>
-      {children && <div className="px-1 pb-1.5">{children}</div>}
+      {children && <div className="px-2 pb-2 space-y-1">{children}</div>}
     </div>
   )
 }

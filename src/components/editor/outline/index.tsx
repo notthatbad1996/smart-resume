@@ -91,16 +91,16 @@ export function SectionOutline() {
                     >
                       {hasItems(section) && (
                         section.kind === "basic" ? (
-                          <div className="ml-8 border-l border-border/10 pl-2.5 space-y-0.5">
+                          <div className="space-y-1">
                             {(Object.entries((section as { fields: Record<string, unknown> }).fields) as [string, unknown][]).filter(([k, v]) => v && typeof v === "string" && k !== "summary").map(([key, val]) => (
-                              <div key={key} className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/60 rounded-sm">
-                                <span className="text-[10px] text-muted-foreground/35 w-8 shrink-0">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
-                                <span className="truncate">{val as string}</span>
+                              <div key={key} className="flex items-center gap-2 px-2.5 py-2 text-xs text-muted-foreground/60 rounded-md border bg-card border-border/40">
+                                <span className="text-[10px] text-muted-foreground/40 w-10 shrink-0 font-medium">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
+                                <span className="truncate text-foreground/70">{val as string}</span>
                               </div>
                             ))}
                           </div>
                         ) : (
-                            <ul className="ml-8 border-l border-border/10 pl-2.5">
+                            <ul className="space-y-1">
                             {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
                               const { label, sublabel } = getItemLabel(section.kind, item)
                               const ItemIcon = ITEM_ICON[section.kind] ?? FileText
