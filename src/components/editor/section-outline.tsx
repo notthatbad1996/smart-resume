@@ -250,23 +250,16 @@ function SectionDraggableRow({
     >
       {/* 拖拽指示线 */}
       {isOver && dropIndicator === "top" && (
-        <div className="absolute -top-0.5 left-7 right-2 h-[3px] bg-gradient-to-r from-accent/40 to-accent/80 rounded-full z-10 shadow-sm" />
+        <div className="absolute -top-0.5 left-2 right-2 h-[3px] bg-gradient-to-r from-accent/40 to-accent/80 rounded-full z-10 shadow-sm" />
       )}
       {isOver && dropIndicator === "bottom" && (
-        <div className="absolute -bottom-0.5 left-7 right-2 h-[3px] bg-gradient-to-r from-accent/40 to-accent/80 rounded-full z-10 shadow-sm" />
+        <div className="absolute -bottom-0.5 left-2 right-2 h-[3px] bg-gradient-to-r from-accent/40 to-accent/80 rounded-full z-10 shadow-sm" />
       )}
       {/* 板块标题行 */}
-      <div className="flex items-center gap-0.5">
-        <span
-          className="inline-flex items-center justify-center size-7 shrink-0 cursor-grab active:cursor-grabbing text-border/40 hover:text-muted-foreground/60 hover:bg-secondary/30 rounded-md transition-all duration-150"
-          title="拖拽排序"
-        >
-          <GripVertical className="size-3.5" />
-        </span>
         <button
           onClick={onToggle}
           className={cn(
-            "relative overflow-hidden flex-1 flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-left text-sm transition-all duration-150 group min-w-0",
+            "relative overflow-hidden w-full flex items-center gap-1.5 px-2 py-2.5 rounded-lg text-left text-sm transition-all duration-150 group",
             isActive
               ? "bg-accent/10 shadow-sm border border-accent/15"
               : "hover:bg-secondary/60 hover:shadow-sm border border-transparent",
@@ -274,6 +267,15 @@ function SectionDraggableRow({
           )}
           title={hint}
         >
+          {/* 拖拽手柄 - 融合在按钮内 */}
+          <span
+            className="inline-flex items-center justify-center size-5 shrink-0 cursor-grab active:cursor-grabbing text-border/30 group-hover:text-muted-foreground/50 transition-all duration-150 rounded hover:bg-secondary/40 mr-0.5"
+            title="拖拽排序"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <GripVertical className="size-3" />
+          </span>
+
           {isActive && (
             <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full bg-gradient-to-b from-accent to-accent/60 shadow-sm" />
           )}
@@ -281,7 +283,7 @@ function SectionDraggableRow({
           {showItems ? (
             <ChevronRight
               className={cn(
-                "size-4 shrink-0 text-muted-foreground/30 transition-all duration-200",
+                "size-3.5 shrink-0 text-muted-foreground/30 transition-all duration-200",
                 isExpanded && "rotate-90 text-accent/60",
               )}
             />
@@ -374,7 +376,6 @@ function SectionDraggableRow({
 
           <SectionProgressBar completion={completion} />
         </button>
-      </div>
 
       {/* 子条目列表 */}
       {children}
