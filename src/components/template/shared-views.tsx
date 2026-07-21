@@ -156,37 +156,36 @@ export function CustomView({
 /** 根据 section.kind 分发到对应渲染器 */
 export function BasicView({
   section,
-  theme: _theme,
-  fonts,
+  bodySize,
 }: {
   section: { kind: "basic"; title: string; fields: BasicInfo }
-  theme?: TemplateTheme
-  fonts?: { name: number; title: number; body: number }
+  bodySize?: number
 }) {
+  const bs = bodySize ?? 12
   return (
     <div>
       {section.fields.name && (
-        <h1 className="font-bold mb-1" style={{ fontSize: fonts?.name ?? 20, lineHeight: 1.3 }}>
+        <h1 className="font-bold mb-1" style={{ fontSize: bs + 8, lineHeight: 1.3 }}>
           {section.fields.name}
         </h1>
       )}
       {section.fields.title && (
-        <p className="mb-3 opacity-80" style={{ fontSize: fonts?.title ?? 14 }}>
+        <p className="mb-3 opacity-80" style={{ fontSize: bs + 2 }}>
           {section.fields.title}
         </p>
       )}
-      <div className="space-y-1 opacity-70" style={{ fontSize: fonts?.body ?? 12 }}>
+      <div className="space-y-1 opacity-70" style={{ fontSize: bs }}>
         {section.fields.email && <p>{section.fields.email}</p>}
         {section.fields.phone && <p>{section.fields.phone}</p>}
         {section.fields.location && <p>{section.fields.location}</p>}
       </div>
       {section.fields.summary && (
-        <p className="mt-3 leading-relaxed opacity-80" style={{ fontSize: fonts?.body ?? 12 }}>
+        <p className="mt-3 leading-relaxed opacity-80" style={{ fontSize: bs }}>
           {section.fields.summary}
         </p>
       )}
       {section.fields.links.length > 0 && (
-        <div className="mt-3 space-y-1 opacity-70" style={{ fontSize: fonts?.body ?? 12 }}>
+        <div className="mt-3 space-y-1 opacity-70" style={{ fontSize: bs }}>
           {section.fields.links.map((l, i) => (
             <p key={i}>{l.label}: {l.url}</p>
           ))}

@@ -1,9 +1,9 @@
 import type { ThemeConfig } from "./types"
 import type { TemplateTheme } from "./shared-views"
 
-export function sectionThemeFromConfig(theme: ThemeConfig): TemplateTheme {
-  const body = theme.fontSize.body ?? 12
-  const sectionTitle = theme.fontSize.sectionTitle ?? 14
+export function sectionThemeFromConfig(theme: ThemeConfig, area: "sidebar" | "main" = "main"): TemplateTheme {
+  const body = area === "sidebar" ? theme.fontSize.sidebarBody : theme.fontSize.mainBody
+  const sectionTitle = area === "sidebar" ? theme.fontSize.sidebarTitle : theme.fontSize.mainTitle
   return {
     sectionTitle: `font-bold border-l-4 pl-2 mb-3 text-[${sectionTitle}px]`,
     itemCompany: `font-semibold text-[${body}px]`,

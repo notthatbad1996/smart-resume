@@ -23,9 +23,15 @@ export function OneColumnLayout({ resume, layout, theme }: Props) {
         const section = sectionMap.get(p.sectionId)
         if (!section) return null
         if (section.kind === "basic") {
-          return <BasicView key={p.sectionId} section={section} theme={sectionThemeFromConfig(theme)} fonts={theme.fontSize} />
+          return (
+            <BasicView
+              key={p.sectionId}
+              section={section}
+              bodySize={theme.fontSize.mainBody}
+            />
+          )
         }
-        return <SectionView key={p.sectionId} section={section} theme={sectionThemeFromConfig(theme)} />
+        return <SectionView key={p.sectionId} section={section} theme={sectionThemeFromConfig(theme, "main")} />
       })}
     </div>
   )

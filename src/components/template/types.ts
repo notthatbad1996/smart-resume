@@ -29,10 +29,10 @@ export interface ThemeConfig {
   accentColor: string
   fontFamily: string
   fontSize: {
-    name: number
-    title: number
-    sectionTitle: number
-    body: number
+    sidebarTitle: number
+    sidebarBody: number
+    mainTitle: number
+    mainBody: number
   }
   spacing: {
     sectionGap: number
@@ -69,10 +69,10 @@ export const ThemeConfigSchema: z.ZodType<ThemeConfig> = z.object({
   accentColor: z.string(),
   fontFamily: z.string(),
   fontSize: z.object({
-    name: z.number(),
-    title: z.number(),
-    sectionTitle: z.number(),
-    body: z.number(),
+    sidebarTitle: z.number(),
+    sidebarBody: z.number(),
+    mainTitle: z.number(),
+    mainBody: z.number(),
   }),
   spacing: z.object({
     sectionGap: z.number(),

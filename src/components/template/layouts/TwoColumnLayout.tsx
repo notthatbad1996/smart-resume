@@ -3,20 +3,13 @@ import type { LayoutConfig, ThemeConfig } from "../types"
 import { SectionView, BasicView } from "../shared-views"
 import { sectionThemeFromConfig } from "../theme-adapter"
 
-function basicFontsFor(theme: ThemeConfig, isSidebar: boolean) {
-  return isSidebar
-    ? { name: theme.fontSize.name, title: theme.fontSize.title, body: theme.fontSize.body }
-    : { name: Math.max(theme.fontSize.name + 4, 24), title: Math.max(theme.fontSize.title + 4, 18), body: theme.fontSize.body }
-}
-
 function renderSection(
   section: ResumeSection,
   sectionTheme: ReturnType<typeof sectionThemeFromConfig>,
-  isSidebar: boolean,
-  theme: ThemeConfig,
+  bodySize: number,
 ) {
   if (section.kind === "basic") {
-    return <BasicView section={section} theme={sectionTheme} fonts={basicFontsFor(theme, isSidebar)} />
+    return <BasicView section={section} bodySize={bodySize} />
   }
   return <SectionView section={section} theme={sectionTheme} />
 }
@@ -37,11 +30,11 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
   const sectionMap = new Map(resume.sections.map((s) => [s.id, s]))
 
   const sidebarTheme = {
-    ...sectionThemeFromConfig(theme),
-    sectionTitle: "text-xs font-bold uppercase tracking-wider mb-2",
+    ...sectionThemeFromConfig(theme, "sidebar"),
+    sectionTitle: `font-bold uppercase tracking-wider mb-2 text-[${theme.fontSize.sidebarTitle}px]`,
     itemCompany: "font-semibold",
-    itemRole: "text-xs opacity-70",
-    itemBulletList: "list-disc list-inside text-xs space-y-0.5",
+    itemRole: `opacity-70 text-[${theme.fontSize.sidebarBody - 1}px]`,
+    itemBulletList: `list-disc list-inside space-y-0.5 text-[${theme.fontSize.sidebarBody}px]`,
   }
 
   return (
@@ -56,7 +49,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {leftPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return renderSection(section, sidebarTheme, true, theme)
+          return renderSection(section, sidebarTheme, theme.fontSize.sidebarBody)
         })}
       </aside>
       <main className="p-6 space-y-6"
@@ -68,7 +61,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {rightPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return renderSection(section, sectionThemeFromConfig(theme), false, theme)
+          return renderSection(section, sectionThemeFromConfig(theme, "main"), theme.fontSize.mainBody)
         })}
       </main>
     </div>

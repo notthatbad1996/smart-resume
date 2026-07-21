@@ -13,7 +13,7 @@ export const MODERN_THEME: ThemeConfig = {
   mainText: "#1e293b",
   accentColor: "#6366f1",
   fontFamily: "ui-sans-serif, system-ui",
-  fontSize: { name: 20, title: 14, sectionTitle: 14, body: 12 },
+  fontSize: { sidebarTitle: 11, sidebarBody: 11, mainTitle: 14, mainBody: 12 },
   spacing: { sectionGap: 24, itemGap: 12 },
 }
 
@@ -30,7 +30,7 @@ export const CLASSIC_THEME: ThemeConfig = {
   mainText: "#111827",
   accentColor: "#374151",
   fontFamily: "ui-serif, Georgia",
-  fontSize: { name: 24, title: 18, sectionTitle: 13, body: 12 },
+  fontSize: { sidebarTitle: 13, sidebarBody: 12, mainTitle: 13, mainBody: 12 },
   spacing: { sectionGap: 20, itemGap: 10 },
 }
 
@@ -42,7 +42,7 @@ export const MINIMAL_THEME: ThemeConfig = {
   mainText: "#111827",
   accentColor: "#111827",
   fontFamily: "ui-sans-serif, system-ui",
-  fontSize: { name: 20, title: 16, sectionTitle: 13, body: 12 },
+  fontSize: { sidebarTitle: 13, sidebarBody: 12, mainTitle: 13, mainBody: 12 },
   spacing: { sectionGap: 16, itemGap: 8 },
 }
 

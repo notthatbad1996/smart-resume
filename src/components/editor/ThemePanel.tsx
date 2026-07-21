@@ -91,17 +91,17 @@ export function ThemePanel({ resume }: Props) {
       <div className="space-y-2">
         <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">字号</label>
         {([
-          { key: "name" as const, label: "姓名" },
-          { key: "title" as const, label: "求职意向" },
-          { key: "sectionTitle" as const, label: "区块标题" },
-          { key: "body" as const, label: "正文" },
+          { key: "sidebarTitle" as const, label: "侧边栏标题" },
+          { key: "sidebarBody" as const, label: "侧边栏正文" },
+          { key: "mainTitle" as const, label: "主区标题" },
+          { key: "mainBody" as const, label: "主区正文" },
         ]).map(({ key, label }) => (
           <div key={key} className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground w-16">{label}</span>
+            <span className="text-xs text-muted-foreground w-20">{label}</span>
             <input
               type="range"
-              min={10}
-              max={28}
+              min={9}
+              max={24}
               value={theme.fontSize[key]}
               onChange={(e) =>
                 updateTheme({
