@@ -3,17 +3,20 @@ import type { LayoutConfig, ThemeConfig } from "../types"
 import { SectionView, BasicView } from "../shared-views"
 import { sectionThemeFromConfig } from "../theme-adapter"
 
-const SIDEBAR_BASIC_FONTS = { name: 20, title: 14, body: 12 }
-
-const MAIN_BASIC_FONTS = { name: 24, title: 18, body: 12 }
+function basicFontsFor(theme: ThemeConfig, isSidebar: boolean) {
+  return isSidebar
+    ? { name: theme.fontSize.name, title: theme.fontSize.title, body: theme.fontSize.body }
+    : { name: Math.max(theme.fontSize.name + 4, 24), title: Math.max(theme.fontSize.title + 4, 18), body: theme.fontSize.body }
+}
 
 function renderSection(
   section: ResumeSection,
   sectionTheme: ReturnType<typeof sectionThemeFromConfig>,
   isSidebar: boolean,
+  theme: ThemeConfig,
 ) {
   if (section.kind === "basic") {
-    return <BasicView section={section} theme={sectionTheme} fonts={isSidebar ? SIDEBAR_BASIC_FONTS : MAIN_BASIC_FONTS} />
+    return <BasicView section={section} theme={sectionTheme} fonts={basicFontsFor(theme, isSidebar)} />
   }
   return <SectionView section={section} theme={sectionTheme} />
 }
@@ -53,7 +56,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {leftPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return renderSection(section, sidebarTheme, true)
+          return renderSection(section, sidebarTheme, true, theme)
         })}
       </aside>
       <main className="p-6 space-y-6"
@@ -65,7 +68,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {rightPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return renderSection(section, sectionThemeFromConfig(theme), false)
+          return renderSection(section, sectionThemeFromConfig(theme), false, theme)
         })}
       </main>
     </div>
