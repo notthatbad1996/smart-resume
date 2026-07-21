@@ -1,28 +1,14 @@
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { AIToolbarMenu } from "@/components/editor/ai-toolbar-menu"
-import { LayoutPanel } from "@/components/editor/LayoutPanel"
-import { ThemePanel } from "@/components/editor/ThemePanel"
+import { DesignPanel } from "@/components/editor/DesignPanel"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useResumeHistoryStore } from "@/store/resume-history-store"
 import { useResumeStore } from "@/store/resume-store"
-import { RotateCcw, Eye, Download, PencilLine, Layout, Palette } from "lucide-react"
+import { RotateCcw, Eye, Download, PencilLine, Settings2 } from "lucide-react"
 import { SHORTCUTS, shortcutText } from "@/lib/shortcuts"
 import type { Resume } from "@/types/resume"
-
-const TEMPLATE_NAMES: Record<string, string> = {
-  classic: "经典模板",
-  modern: "现代模板",
-  minimal: "简约模板",
-}
 
 interface EditorToolbarProps {
   currentResume: Resume
@@ -40,8 +26,15 @@ interface EditorToolbarProps {
 
 export function EditorToolbar({
   currentResume,
-  templateId,
+  auditIssueCount,
   onTemplateChange,
+  onRunAudit,
+  onPreview,
+  onExportPDF,
+  onJDMatch,
+  onGenerateVersion,
+  onCoach,
+  onSettings,
   auditIssueCount,
   onRunAudit,
   onPreview,
@@ -115,29 +108,11 @@ export function EditorToolbar({
 
       <div className="mx-1.5 h-5 w-px bg-border/50 shrink-0" />
 
-      {/* 模板选择 */}
-      <Select value={templateId} onValueChange={(v) => onTemplateChange(v as string)}>
-        <SelectTrigger className="h-7 text-xs w-[110px] lg:w-[130px]">
-          <SelectValue>{TEMPLATE_NAMES[templateId]}</SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="classic">经典模板</SelectItem>
-          <SelectItem value="modern">现代模板</SelectItem>
-          <SelectItem value="minimal">简约模板</SelectItem>
-        </SelectContent>
-      </Select>
-
+      {/* 设计面板（模板+布局+主题） */}
       <Popover>
-        <PopoverTrigger render={<Button variant="ghost" size="sm" className="text-xs"><Layout className="size-3.5" />布局</Button>} />
-        <PopoverContent align="end" className="w-72">
-          <LayoutPanel resume={currentResume} />
-        </PopoverContent>
-      </Popover>
-
-      <Popover>
-        <PopoverTrigger render={<Button variant="ghost" size="sm" className="text-xs"><Palette className="size-3.5" />主题</Button>} />
-        <PopoverContent align="end" className="w-72">
-          <ThemePanel resume={currentResume} />
+        <PopoverTrigger render={<Button variant="ghost" size="sm" className="text-xs"><Settings2 className="size-3.5" />设计</Button>} />
+        <PopoverContent align="start" className="w-72 p-0" sideOffset={6}>
+          <DesignPanel resume={currentResume} onTemplateChange={onTemplateChange} />
         </PopoverContent>
       </Popover>
 

@@ -21,13 +21,14 @@ export function LivePreview({
   const contentRef = useRef<HTMLDivElement>(null)
   const [fitScale, setFitScale] = useState(1)
   const [fitHeight, setFitHeight] = useState<number | undefined>()
+  const updateRef = useRef<() => void>()
 
   useEffect(() => {
     const container = containerRef.current
     const content = contentRef.current
     if (!container || !content) return
 
-    const update = () => {
+    updateRef.current = () => {
       const cw = content.scrollWidth
       const ch = content.scrollHeight
       if (cw > 0 && ch > 0) {
@@ -36,18 +37,22 @@ export function LivePreview({
         const sx = Math.max(0.01, (vw - GUTTER) / cw)
         const sy = Math.max(0.01, (vh - TOP_PAD) / ch)
         const s = Math.min(1, sx, sy)
-        setFitScale(s)
-        setFitHeight(ch * s + TOP_PAD)
+        setFitScale((prev) => (Math.abs(prev - s) > 0.001 ? s : prev))
+        setFitHeight((prev) => (prev !== ch * s + TOP_PAD ? ch * s + TOP_PAD : prev))
       }
     }
 
-    update()
-
-    const ro = new ResizeObserver(update)
+    const ro = new ResizeObserver(updateRef.current)
     ro.observe(container)
     ro.observe(content)
+    updateRef.current()
 
     return () => ro.disconnect()
+  }, [])
+
+  // 内容变化后触发重新测量，但不重建 ResizeObserver
+  useEffect(() => {
+    requestAnimationFrame(() => updateRef.current?.())
   }, [resume, templateId])
 
   if (!resume) {
