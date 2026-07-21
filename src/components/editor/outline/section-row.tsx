@@ -1,6 +1,6 @@
 import { useState, useRef } from "react"
 import { useDrag, useDrop } from "react-dnd"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { cn } from "@/lib/utils"
 import { Circle, GripVertical, Plus, Copy, Trash2, type LucideIcon } from "lucide-react"
 import { ProgressBar } from "./progress-bar"
@@ -41,7 +41,7 @@ export function SectionRow({
   const ref = useRef<HTMLDivElement>(null)
   const [dropIndicator, setDropIndicator] = useState<"top" | "bottom" | null>(null)
   const editResume = useResumeStore((s) => s.editResume)
-  const resume = useResumeStore((s) => s.resumes.find((r) => r.id === s.currentId))
+  const resume = useCurrentResume()
 
   const moveSection = (from: number, to: number) => {
     if (!resume || from === to) return

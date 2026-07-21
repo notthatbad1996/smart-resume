@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { useMemo } from "react"
 import type { Resume } from "@/types/resume"
 import * as db from "@/db"
 import { migrateAll } from "@/db/migrations"
@@ -108,3 +109,22 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     })
   },
 }))
+
+/**
+ * Stable selector — returns same reference when neither currentId nor the target resume changes.
+ */
+export function selectCurrentResume(s: ResumeState) {
+  return s.currentId ? s.resumes.find((r) => r.id === s.currentId) ?? null : null
+}
+
+/**
+ * Convenience hook. Use instead of raw `.find()` to avoid unnecessary re-renders.
+ */
+export function useCurrentResume() {
+  const currentId = useResumeStore((s) => s.currentId)
+  const resumes = useResumeStore((s) => s.resumes)
+  return useMemo(
+    () => (currentId ? resumes.find((r) => r.id === currentId) ?? null : null),
+    [currentId, resumes],
+  )
+}

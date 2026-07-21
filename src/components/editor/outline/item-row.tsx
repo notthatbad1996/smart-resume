@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { useDrag, useDrop } from "react-dnd"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { cn } from "@/lib/utils"
 import { X, type LucideIcon } from "lucide-react"
 import { ITEM_DND_PREFIX } from "./utils"
@@ -27,7 +27,7 @@ export function ItemRow({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const editResume = useResumeStore((s) => s.editResume)
-  const resume = useResumeStore((s) => s.resumes.find((r) => r.id === s.currentId))
+  const resume = useCurrentResume()
 
   const dndType = `${ITEM_DND_PREFIX}${sectionIndex}`
 

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAIStore } from "@/store/ai-store"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { useChatHistoryStore, type ChatMessage } from "@/store/chat-history-store"
 import { useChatTriggerStore, type ChatMessageMeta } from "@/store/chat-trigger-store"
 import { useJDMatchStore } from "@/store/jd-match-store"
@@ -99,9 +99,7 @@ export function AssistantChat() {
   const error = useAIStore((s) => s.error)
   const cancelStream = useAIStore((s) => s.cancel)
   const { hasKey } = useApiKey()
-  const currentResume = useResumeStore((s) =>
-    s.resumes.find((r) => r.id === s.currentId) ?? null,
-  )
+  const currentResume = useCurrentResume()
 
   const sessions = useChatHistoryStore((s) => s.sessions)
   const storeCurrentSessionId = useChatHistoryStore((s) => s.currentSessionId)

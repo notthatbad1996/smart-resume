@@ -70,14 +70,14 @@ export function BulletEditor({
 
   return (
     <div className="space-y-2" data-bullet-container>
-      {bullets.map((b, i) => {
-        const wordCount = b.trim().length
-        const isEmpty = !b.trim()
-        const isShort = wordCount > 0 && wordCount < 25
-        const isGood = wordCount >= 30 && /\d/.test(b)
-        return (
-          <div
-            key={i}
+  {bullets.map((b, i) => {
+    const wordCount = b.trim() ? b.trim().split(/\s+/).length : 0
+    const isEmpty = !b.trim()
+    const isShort = wordCount > 0 && wordCount < 25
+    const isGood = wordCount >= 30 && /\d/.test(b)
+    return (
+      <div
+        key={`${b}-${i}`}
             className={cn(
               "group relative rounded-lg border border-transparent transition-all",
               isEmpty && "border-dashed border-border/40",

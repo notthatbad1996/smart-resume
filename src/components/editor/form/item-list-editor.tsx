@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Plus, ChevronDown } from "lucide-react"
 import { toast } from "sonner"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { useSortableItem, dndType, ItemToolbar } from "../sortable-list"
 import { ItemCardHeader } from "../item-card-header"
 import { FieldRenderer, type FieldDef } from "./fields"
@@ -27,9 +27,7 @@ export function ItemListEditor<T extends { id: string }>({
   sectionIndex,
   config,
 }: ItemListEditorProps<T>) {
-  const currentResume = useResumeStore((s) =>
-    s.currentId ? s.resumes.find((r) => r.id === s.currentId) ?? null : null,
-  )
+  const currentResume = useCurrentResume()
   const editResume = useResumeStore((s) => s.editResume)
 
   const section = currentResume?.sections[sectionIndex]

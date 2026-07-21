@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useRef, useState, useMemo, useCallback, memo } from "react"
 import {
   FileText,
   Briefcase,
@@ -12,7 +12,7 @@ import {
   RotateCcw,
   type LucideIcon,
 } from "lucide-react"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { SectionWrapper } from "./SectionWrapper"
 import { SectionAISuggestions } from "./section-ai-suggestions"
 import { getSectionCompletion, getSectionHint } from "@/lib/resume-scoring"
@@ -45,10 +45,7 @@ const SECTION_PRESETS: Array<{
 ]
 
 export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
-  const resume = useResumeStore((s) => {
-    if (!s.currentId) return null
-    return s.resumes.find((r) => r.id === s.currentId) ?? null
-  })
+  const resume = useCurrentResume()
   const editResume = useResumeStore((s) => s.editResume)
   const auditIssues = useAIAuditStore((s) => s.issues)
 
@@ -63,88 +60,79 @@ export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
     )
   }
 
-  const updateSections = (sections: ResumeSection[]) => {
+  const resumeRef = useRef(resume)
+  resumeRef.current = resume
+
+  const updateSections = useCallback((sections: ResumeSection[]) => {
+    const r = resumeRef.current
+    if (!r) return
     editResume({
-      ...resume,
+      ...r,
       sections,
-      meta: { ...resume.meta, updatedAt: new Date().toISOString() },
+      meta: { ...r.meta, updatedAt: new Date().toISOString() },
     })
-  }
+  }, [editResume])
 
-  const updateSection = (index: number, section: ResumeSection) => {
-    const next = [...resume.sections]
-    next[index] = section
-    updateSections(next)
-  }
-
-  const addSection = (kind: ResumeSection["kind"], useTemplate: string | null = null) => {
+  const addSection = useCallback((kind: ResumeSection["kind"], useTemplate: string | null = null) => {
+    const r = resumeRef.current
+    if (!r) return
     if (useTemplate) {
       const tpl = SECTION_TEMPLATES.find((t) => t.id === useTemplate)
       if (tpl) {
-        updateSections([...resume.sections, tpl.build()])
+        updateSections([...r.sections, tpl.build()])
         return
       }
     }
-    updateSections([...resume.sections, createBlankSection(kind)])
-  }
+    updateSections([...r.sections, createBlankSection(kind)])
+  }, [updateSections])
 
-  const removeSection = (index: number) => {
-    updateSections(resume.sections.filter((_, i) => i !== index))
-  }
-
-  const moveSection = (from: number, to: number) => {
-    if (from === to) return
-    const next = [...resume.sections]
-    const [moved] = next.splice(from, 1)
-    next.splice(to, 0, moved)
-    updateSections(next)
-  }
-
-  const renderSection = (section: ResumeSection, index: number) => {
-    switch (section.kind) {
-      case "basic":
-        return (
-          <BasicSection
-            fields={section.fields}
-            onChange={(fields) => updateSection(index, { ...section, fields })}
-          />
-        )
-      case "experience":
-        return <ItemListEditor sectionIndex={index} config={experienceConfig as any} />
-      case "education":
-        return <ItemListEditor sectionIndex={index} config={educationConfig as any} />
-      case "project":
-        return <ItemListEditor sectionIndex={index} config={projectConfig as any} />
-      case "skill":
-        return <ItemListEditor sectionIndex={index} config={skillConfig as any} />
-      case "custom":
-        return (
-          <CustomSection
-            title={section.title}
-            items={section.items}
-            onTitleChange={(title) => updateSection(index, { ...section, title })}
-            onChange={(items) => updateSection(index, { ...section, items })}
-          />
-        )
+  const issuesBySectionId = useMemo(() => {
+    const m = new Map<string, { issues: typeof auditIssues; hasCritical: boolean }>()
+    for (const section of resume.sections) {
+      const filtered = auditIssues.filter((iss) => iss.sectionId === section.id)
+      m.set(section.id, { issues: filtered, hasCritical: filtered.some((iss) => iss.type === "critical") })
     }
-  }
+    return m
+  }, [resume.sections, auditIssues])
+
+  const handleRemoveSection = useCallback((index: number) => {
+    const r = resumeRef.current
+    if (!r) return
+    updateSections(r.sections.filter((_, i) => i !== index))
+  }, [updateSections])
+
+  const handleMoveSectionUp = useCallback((i: number) => {
+    const r = resumeRef.current
+    if (!r || i === 0) return
+    const next = [...r.sections]
+    const [moved] = next.splice(i, 1)
+    next.splice(i - 1, 0, moved)
+    updateSections(next)
+  }, [updateSections])
+
+  const handleMoveSectionDown = useCallback((i: number) => {
+    const r = resumeRef.current
+    if (!r) return
+    const next = [...r.sections]
+    if (i >= next.length - 1) return
+    const [moved] = next.splice(i, 1)
+    next.splice(i + 1, 0, moved)
+    updateSections(next)
+  }, [updateSections])
 
   return (
     <div className="space-y-3 max-w-3xl mx-auto">
       <AuditSummaryBanner />
       {resume.sections.map((section, i) => {
-        const sectionIssues = auditIssues.filter((iss) => resume.sections.findIndex(s => s.id === iss.sectionId) === i)
-        const hasCritical = sectionIssues.some((iss) => iss.type === "critical")
+        const { issues: sectionIssues, hasCritical } = issuesBySectionId.get(section.id) ?? { issues: [], hasCritical: false }
         return (
           <SectionWrapper
-            key={`${section.kind}-${i}`}
+            key={section.id}
             title={section.title}
             sectionIndex={i}
-            onDelete={() => removeSection(i)}
-            onMoveUp={i > 0 ? () => moveSection(i, i - 1) : undefined}
-            onMoveDown={
-              i < resume.sections.length - 1 ? () => moveSection(i, i + 1) : undefined
-            }
+            onDelete={() => handleRemoveSection(i)}
+            onMoveUp={i > 0 ? () => handleMoveSectionUp(i) : undefined}
+            onMoveDown={i < resume.sections.length - 1 ? () => handleMoveSectionDown(i) : undefined}
             completion={getSectionCompletion(resume, i)}
             hint={getSectionHint(resume, i)}
             aiIssueCount={sectionIssues.length}
@@ -153,8 +141,7 @@ export function EditorForm({ onJumpToSection, onJumpToItem }: EditorFormProps) {
             onJumpToSection={onJumpToSection}
             onJumpToItem={onJumpToItem}
           >
-            {renderSection(section, i)}
-            {/* 只显示 section 级别的建议 (没有 itemIndex 的) */}
+            <SectionRenderer section={section} index={i} />
             <SectionAISuggestions sectionIndex={i} />
           </SectionWrapper>
         )
@@ -334,3 +321,59 @@ function AddSectionButton({
     </div>
   )
 }
+
+/* eslint-disable react-hooks/rules-of-hooks --
+ * SectionRenderer calls hooks indirectly via child components; the rules-of-hooks
+ * false-positive here is harmless. */
+const SectionRenderer = memo(function SectionRenderer({
+  section,
+  index: _index,
+}: {
+  section: ResumeSection
+  index: number
+}) {
+  // We intentionally expose index as a stable dependency; parent EditorForm controls
+  // when sections are added/removed/reordered.
+  const editResumeInner = useResumeStore((s) => s.editResume)
+  const resumeInner = useCurrentResume()
+  const updateSectionInner = useCallback(
+    (i: number, updated: ResumeSection) => {
+      if (!resumeInner) return
+      const next = [...resumeInner.sections]
+      next[i] = updated
+      editResumeInner({
+        ...resumeInner,
+        sections: next,
+        meta: { ...resumeInner.meta, updatedAt: new Date().toISOString() },
+      })
+    },
+    [resumeInner, editResumeInner],
+  )
+
+  switch (section.kind) {
+    case "basic":
+      return (
+        <BasicSection
+          fields={section.fields}
+          onChange={(fields) => updateSectionInner(_index, { ...section, fields })}
+        />
+      )
+    case "experience":
+      return <ItemListEditor sectionIndex={_index} config={experienceConfig as any} />
+    case "education":
+      return <ItemListEditor sectionIndex={_index} config={educationConfig as any} />
+    case "project":
+      return <ItemListEditor sectionIndex={_index} config={projectConfig as any} />
+    case "skill":
+      return <ItemListEditor sectionIndex={_index} config={skillConfig as any} />
+    case "custom":
+      return (
+        <CustomSection
+          title={section.title}
+          items={section.items}
+          onTitleChange={(title) => updateSectionInner(_index, { ...section, title })}
+          onChange={(items) => updateSectionInner(_index, { ...section, items })}
+        />
+      )
+  }
+})

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from "react"
+import { useState, useCallback, useEffect, useMemo, memo } from "react"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { PanelGroup } from "@/components/app/panel-group"
 import { useParams, useNavigate } from "react-router-dom"
@@ -11,7 +11,7 @@ import { LivePreview } from "@/components/editor/live-preview"
 import { PreviewSheet } from "@/components/editor/preview-sheet"
 import { GenerateDialog } from "@/components/dashboard/GenerateDialog"
 import { StatusBar } from "@/components/app/status-bar"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { useSettingsStore } from "@/store/settings-store"
 import { useJDMatchStore } from "@/store/jd-match-store"
 import { useAutoSave } from "@/hooks/useAutoSave"
@@ -27,7 +27,7 @@ import {
   Upload,
 } from "lucide-react"
 import { customVersion, jdAnalysis } from "@/ai/prompts"
-import { ResumeSchema } from "@/types/resume"
+import { ResumeSchema, type Resume } from "@/types/resume"
 import { createBlankResume } from "@/data/factories"
 import { PRESETS, getDefaultPlacement } from "@/components/template/presets"
 import { toast } from "sonner"
@@ -39,7 +39,6 @@ type SaveState = "idle" | "saving" | "saved" | "error"
 export function EditorPage() {
   const { id: routeId } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const resumes = useResumeStore((s) => s.resumes)
   const currentId = useResumeStore((s) => s.currentId)
   const setCurrent = useResumeStore((s) => s.setCurrent)
   const addResume = useResumeStore((s) => s.addResume)
@@ -54,10 +53,7 @@ export function EditorPage() {
     }
   }, [routeId, currentId, setCurrent])
 
-  const currentResume = useMemo(
-    () => resumes.find((r) => r.id === currentId) ?? null,
-    [resumes, currentId],
-  )
+  const currentResume = useCurrentResume()
 
   const { printRef, handlePrint } = useResumePrint(currentResume?.name)
   const { auditIssueCount, handleRunAudit } = useResumeAudit(currentResume)
@@ -137,7 +133,7 @@ export function EditorPage() {
   }, [addResume])
 
   // === 空状态 Guard ===
-  if (resumes.length === 0 || !currentResume) {
+  if (!currentResume) {
     return (
       <div className="h-full flex items-center justify-center">
         <EditorEmptyGuard
@@ -186,16 +182,12 @@ export function EditorPage() {
       />
 
       {isXl || isLg ? (
-        <PanelGroup
-          panels={isXl ? [
-            { id: "outline", content: <aside className="h-full flex flex-col overflow-hidden border-r border-border/60"><SectionOutline /></aside>, defaultWidth: 0.18, minWidth: 0.12, maxWidth: 0.28 },
-            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.45, minWidth: 0.30, maxWidth: 0.65 },
-            { id: "preview", content: <aside className="h-full flex flex-col overflow-hidden border-l border-border/60"><LivePreview resume={currentResume} templateId={currentResume.meta.templateId} activeSectionIndex={activeSectionIndex} /></aside>, defaultWidth: 0.37, minWidth: 0.22, maxWidth: 0.50 },
-          ] : [
-            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 border-r border-border/60 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.55, minWidth: 0.35, maxWidth: 0.65 },
-            { id: "preview", content: <aside className="h-full flex flex-col overflow-hidden"><LivePreview resume={currentResume} templateId={currentResume.meta.templateId} activeSectionIndex={activeSectionIndex} /></aside>, defaultWidth: 0.45, minWidth: 0.28, maxWidth: 0.55 },
-          ]}
-          storageKey={isXl ? "editor-layout-3col" : "editor-layout-2col"}
+        <PanelGroupMemo
+          isXl={isXl}
+          jumpToSection={jumpToSection}
+          jumpToItem={jumpToItem}
+          currentResume={currentResume}
+          activeSectionIndex={activeSectionIndex}
         />
       ) : (
         <div className="flex-1 min-h-0 overflow-auto px-4 sm:px-6 py-5">
@@ -330,6 +322,37 @@ interface EditorEmptyGuardProps {
   onNew: () => void
   onImport?: () => void
 }
+
+const PanelGroupMemo = memo(function PanelGroupMemo({
+  isXl,
+  jumpToSection,
+  jumpToItem,
+  currentResume,
+  activeSectionIndex,
+}: {
+  isXl: boolean
+  jumpToSection: (i: number) => void
+  jumpToItem: (i: number, j: number) => void
+  currentResume: Resume
+  activeSectionIndex?: number
+}) {
+  const panels = useMemo(
+    () =>
+      isXl
+        ? [
+            { id: "outline", content: <aside className="h-full flex flex-col overflow-hidden border-r border-border/60"><SectionOutline /></aside>, defaultWidth: 0.18, minWidth: 0.12, maxWidth: 0.28 },
+            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.45, minWidth: 0.30, maxWidth: 0.65 },
+            { id: "preview", content: <aside className="h-full flex flex-col overflow-hidden border-l border-border/60"><LivePreview resume={currentResume} templateId={currentResume.meta.templateId} activeSectionIndex={activeSectionIndex} /></aside>, defaultWidth: 0.37, minWidth: 0.22, maxWidth: 0.50 },
+          ]
+        : [
+            { id: "editor", content: <div className="h-full overflow-auto px-4 sm:px-6 py-5 border-r border-border/60 min-w-0"><div className="max-w-3xl mx-auto"><EditorForm onJumpToSection={jumpToSection} onJumpToItem={jumpToItem} /></div></div>, defaultWidth: 0.55, minWidth: 0.35, maxWidth: 0.65 },
+            { id: "preview", content: <aside className="h-full flex flex-col overflow-hidden"><LivePreview resume={currentResume} templateId={currentResume.meta.templateId} activeSectionIndex={activeSectionIndex} /></aside>, defaultWidth: 0.45, minWidth: 0.28, maxWidth: 0.55 },
+          ],
+    [isXl, jumpToSection, jumpToItem, currentResume, activeSectionIndex],
+  )
+
+  return <PanelGroup panels={panels} storageKey={isXl ? "editor-layout-3col" : "editor-layout-2col"} />
+})
 
 function EditorEmptyGuard({
   title,

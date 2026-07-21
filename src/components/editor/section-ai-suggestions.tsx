@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import { useAIAuditStore } from "@/store/ai-audit-store"
 import { openAssistantChat } from "@/store/chat-trigger-store"
-import { useResumeStore } from "@/store/resume-store"
+import { useResumeStore, useCurrentResume } from "@/store/resume-store"
 import { COACH_PROMPTS } from "@/ai/coach-prompts"
 import { toast } from "sonner"
 import type { ScoredIssue } from "@/lib/resume-scoring"
@@ -82,7 +82,7 @@ export function SectionAISuggestions({
   const restore = useAIAuditStore((s) => s.restoreIssue)
   const revalidate = useAIAuditStore((s) => s.revalidateIssue)
   const runAudit = useAIAuditStore((s) => s.runAudit)
-  const currentResume = useResumeStore((s) => s.resumes.find((r) => r.id === s.currentId) ?? null)
+  const currentResume = useCurrentResume()
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   // 筛选条件:

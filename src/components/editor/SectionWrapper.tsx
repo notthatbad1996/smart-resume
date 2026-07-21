@@ -14,7 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { ReactNode } from "react"
+import { memo, type ReactNode } from "react"
 import type { ScoredIssue } from "@/lib/resume-scoring"
 import { SectionAICard } from "./section-ai-card"
 
@@ -35,7 +35,7 @@ interface SectionWrapperProps {
   onJumpToItem?: (sectionIndex: number, itemIndex: number) => void
 }
 
-export function SectionWrapper({
+export const SectionWrapper = memo(function SectionWrapper({
   title,
   badge,
   children,
@@ -157,4 +157,4 @@ export function SectionWrapper({
       )}
     </Collapsible>
   )
-}
+})
