@@ -22,7 +22,7 @@ export function SectionOutline() {
   if (!resume) return null
 
   return (
-    <div className="h-full flex flex-col select-none text-xs bg-background">
+    <div className="h-full flex flex-col select-none text-xs bg-gradient-to-b from-background to-cream/30">
       <BasicInfoCard sections={sections} resume={resume} />
 
       <ScrollArea className="flex-1">
@@ -37,7 +37,7 @@ export function SectionOutline() {
                       if (allExpanded) setExpandedItems(new Set())
                       else setExpandedItems(new Set(sectionIndices.filter((i) => hasItems(sections[i]))))
                     }}
-                    className="text-[10px] text-muted-foreground/40 hover:text-accent transition-colors"
+                    className="text-[10px] text-muted-foreground/40 hover:text-accent hover:bg-accent/10 rounded px-1.5 py-0.5 transition-colors"
                   >
                     {sectionIndices.every((i) => !hasItems(sections[i]) || expandedItems.has(i)) ? "全部收起" : "全部展开"}
                   </button>

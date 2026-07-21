@@ -91,43 +91,43 @@ export function SectionRow({
         onClick={onToggle}
         className={cn(
           "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2 text-left text-sm transition-colors duration-150",
-          isActive && "bg-accent/10",
-          !isActive && "hover:bg-secondary/40",
-          hasCritical && "bg-destructive/5 hover:bg-destructive/10",
+          isActive && "bg-accent/[0.07]",
+          !isActive && "hover:bg-cream",
+          hasCritical && "bg-destructive/[0.04] hover:bg-destructive/[0.08]",
         )}
         title={hint}
       >
-        {isActive && <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-accent rounded-r" />}
+        {isActive && <span className="absolute left-0 top-1 bottom-0 w-[3px] bg-accent rounded-r-full" />}
 
-        <span className="flex items-center justify-center size-6 shrink-0 cursor-grab active:cursor-grabbing text-border/30 hover:text-muted-foreground/50 rounded transition-colors">
+        <span className="flex items-center justify-center size-6 shrink-0 cursor-grab active:cursor-grabbing text-border/40 hover:text-muted-foreground/60 group-hover:bg-accent/[0.06] rounded transition-colors">
           <GripVertical className="size-3" />
         </span>
 
         {showItems ? (
-          <ChevronRight className={cn("size-3 shrink-0 text-muted-foreground/30 transition-transform duration-150", isExpanded && "rotate-90")} />
+          <ChevronRight className={cn("size-3 shrink-0 text-muted-foreground/30 transition-transform duration-150", isExpanded && "rotate-90 text-accent/70")} />
         ) : (
-          <div className={cn("size-3 shrink-0 rounded-full", status === "done" && "text-emerald-500", status === "empty" && "text-muted-foreground/20", status === "progress" && "text-accent")}>
+          <div className={cn("size-3 shrink-0 rounded-full", status === "done" && "text-sage", status === "empty" && "text-muted-foreground/20", status === "progress" && "text-accent")}>
             {status === "done" ? <Check className="size-3" strokeWidth={2.5} /> : <Circle className={cn("size-3", status === "progress" && "fill-current/60")} />}
           </div>
         )}
 
-        <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/40")} />
+        <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
 
         <span className={cn("flex-1 truncate min-w-0 text-xs", isActive ? "text-foreground font-medium" : "text-foreground/70")}>
           {section.title}
         </span>
 
-        {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/35 shrink-0">{itemCount}</span>}
+        {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/30 shrink-0">{itemCount}</span>}
 
         {completion >= 100 ? (
-          <Check className="size-2.5 text-emerald-500/60 shrink-0" strokeWidth={2.5} />
+          <Check className="size-2.5 text-sage/60 shrink-0" strokeWidth={2.5} />
         ) : completion > 0 ? (
-          <span className="text-[10px] tabular-nums text-muted-foreground/40 shrink-0 font-medium">{completion}%</span>
+          <span className="text-[10px] tabular-nums text-muted-foreground/35 shrink-0 font-medium">{completion}%</span>
         ) : null}
 
         {issueCount > 0 && (
           <span className={cn(
-            "tabular-nums shrink-0 size-4 flex items-center justify-center rounded text-[9px] font-semibold leading-none",
+            "tabular-nums shrink-0 size-4 flex items-center justify-center rounded-sm text-[9px] font-semibold leading-none",
             hasCritical ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400" : "bg-accent/10 text-accent",
           )}>
             {issueCount}
@@ -137,16 +137,16 @@ export function SectionRow({
         <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-px opacity-0 group-hover:opacity-100 transition-opacity duration-150" style={{ transitionDelay: "150ms" }}>
           {showItems && (
             <button onClick={(e) => { e.stopPropagation(); onAddItem?.() }}
-              className="size-5 flex items-center justify-center rounded text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
+              className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
               <Plus className="size-3" />
             </button>
           )}
           <button onClick={(e) => { e.stopPropagation(); onDuplicate?.() }}
-            className="size-5 flex items-center justify-center rounded text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
+            className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
             <Copy className="size-3" />
           </button>
           <button onClick={(e) => { e.stopPropagation(); onDelete?.() }}
-            className="size-5 flex items-center justify-center rounded text-muted-foreground/40 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+            className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
             <Trash2 className="size-3" />
           </button>
         </div>

@@ -10,21 +10,25 @@ export function AICoachCard({ resume }: { resume: Resume | null }) {
   const timeAgo = lastAuditedAt ? formatDistanceToNow(lastAuditedAt, { addSuffix: true, locale: zhCN }) : null
 
   return (
-    <div className="px-3 py-2.5 rounded-lg bg-accent/[0.03] border border-accent/10">
-      <div className="flex items-center gap-2.5">
-        <Sparkles className="size-4 text-accent shrink-0" />
-        <div className="flex-1 min-w-0">
-          <div className="font-medium text-foreground/80 text-xs">AI 教练</div>
-          <div className="text-[10px] text-muted-foreground/45">深度分析 · 改写 · 优化</div>
-          <div className="flex items-center gap-3 mt-1.5">
+    <div className="rounded-lg bg-cream/70 border border-accent/15 px-3.5 py-3">
+      <div className="flex items-start gap-3">
+        <div className="size-7 rounded-lg bg-accent/15 flex items-center justify-center shrink-0 mt-0.5">
+          <Sparkles className="size-3.5 text-accent" />
+        </div>
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-foreground/85">AI 教练</div>
+          <div className="text-[11px] text-muted-foreground/55 mt-0.5 leading-relaxed">
+            对整份简历进行深度分析、针对性改写与优化建议
+          </div>
+          <div className="flex items-center gap-3 mt-2">
             <button
               onClick={() => { if (resume) runAudit(resume, { force: true }) }}
               className="text-[10px] font-medium text-accent hover:text-accent/80 transition-colors"
             >
               立即体检
             </button>
-            <kbd className="text-[10px] text-muted-foreground/30 px-1.5 py-0.5 rounded border border-border/30">⌘.</kbd>
-            {timeAgo && <span className="text-[10px] text-muted-foreground/30">{timeAgo}</span>}
+            {timeAgo && <span className="text-[10px] text-muted-foreground/35">{timeAgo}</span>}
+            <kbd className="text-[10px] text-muted-foreground/30 ml-auto px-1.5 py-0.5 rounded border border-border/20">⌘.</kbd>
           </div>
         </div>
       </div>
