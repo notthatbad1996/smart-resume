@@ -49,7 +49,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {leftPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return renderSection(section, sidebarTheme, theme.fontSize.sidebarBody)
+          return <div key={p.sectionId}>{renderSection(section, sidebarTheme, theme.fontSize.sidebarBody)}</div>
         })}
       </aside>
       <main className="p-6 space-y-6"
@@ -61,7 +61,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {rightPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return renderSection(section, sectionThemeFromConfig(theme, "main"), theme.fontSize.mainBody)
+          return <div key={p.sectionId}>{renderSection(section, sectionThemeFromConfig(theme, "main"), theme.fontSize.mainBody)}</div>
         })}
       </main>
     </div>

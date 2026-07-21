@@ -77,12 +77,14 @@ export function ItemRow({
         <span className="flex-1 truncate">{label}</span>
         {meta && <span className="text-[10px] tabular-nums text-muted-foreground/40 truncate max-w-[100px] shrink-0">{meta}</span>}
         {sublabel && <span className="text-[10px] text-muted-foreground/40 truncate max-w-[90px]">{sublabel}</span>}
-        <button
+        <span
+          role="button"
+          tabIndex={-1}
           onClick={(e) => { e.stopPropagation(); onDelete?.() }}
           className="opacity-0 group-hover:opacity-100 size-4 flex items-center justify-center rounded text-muted-foreground/30 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors shrink-0"
         >
           <X className="size-2.5" />
-        </button>
+        </span>
       </button>
     </div>
   )
