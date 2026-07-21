@@ -42,7 +42,8 @@ export function getItemLabel(sectionKind: string, item: Record<string, unknown>)
 }
 
 export function hasItems(section: unknown): boolean {
-  const sec = section as { kind: string; items?: unknown[] }
+  const sec = section as { kind: string; items?: unknown[]; fields?: Record<string, unknown> }
+  if (sec.kind === "basic") return !!sec.fields
   return ["experience", "project", "education", "skill"].includes(sec.kind) && !!sec.items && sec.items.length > 0
 }
 
