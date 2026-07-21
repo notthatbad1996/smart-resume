@@ -9,6 +9,7 @@ import type { ResumeSection } from "@/types/resume"
 
 export function SectionRow({
   index,
+  title,
   completion,
   hint,
   issueCount,
@@ -24,6 +25,7 @@ export function SectionRow({
   children,
 }: {
   index: number
+  title: string
   completion: number
   hint: string
   issueCount: number
@@ -104,7 +106,7 @@ export function SectionRow({
         <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
 
         <span className={cn("flex-1 truncate min-w-0 text-xs", isActive ? "text-foreground font-medium" : "text-foreground/70")}>
-          {section.title}
+          {title}
         </span>
 
         {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/30 shrink-0">{itemCount}</span>}
@@ -126,8 +128,8 @@ export function SectionRow({
         </div>
 
         <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
-          {showItems && (
-            <span onClick={(e) => { e.stopPropagation(); onAddItem?.() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors">
+          {onAddItem && (
+            <span onClick={(e) => { e.stopPropagation(); onAddItem() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors">
               <Plus className="size-3" />
             </span>
           )}

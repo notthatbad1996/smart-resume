@@ -57,8 +57,9 @@ export function SectionOutline() {
 
                 return (
                   <li key={`${section.kind}-${index}`} role="option" aria-selected={isActive}>
-                    <SectionRow
+                      <SectionRow
                       index={index}
+                      title={section.title}
                       completion={completion}
                       hint={hint}
                       issueCount={issueCount}
