@@ -93,7 +93,7 @@ export function SectionRow({
       >
         {isActive && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-accent rounded-r-full" />}
 
-        <span className="flex items-center justify-center size-6 shrink-0 cursor-grab active:cursor-grabbing text-border/40 hover:text-muted-foreground/60 rounded transition-colors">
+        <span className="flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground/20 group-hover:text-muted-foreground/40 transition-colors">
           <GripVertical className="size-3" />
         </span>
 
