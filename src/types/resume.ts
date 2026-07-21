@@ -64,6 +64,9 @@ export const ResumeSchema = z.object({
   sections: z.array(SectionSchema).min(1, "至少一个模块"),
   meta: z.object({
     templateId: z.string().default("classic"),
+    skeleton: z.enum(["1col", "2col"]).optional(),
+    layout: z.any().optional(),
+    theme: z.any().optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
   }),
