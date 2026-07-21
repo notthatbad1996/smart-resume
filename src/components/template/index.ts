@@ -1,19 +1,17 @@
 import type { ComponentType } from "react"
 import type { Resume } from "@/types/resume"
-import { ClassicTemplate } from "./ClassicTemplate"
-import { ModernTemplate } from "./ModernTemplate"
-import { MinimalTemplate } from "./MinimalTemplate"
+import { TemplateRenderer } from "./TemplateRenderer"
 
 export interface TemplateDef {
   id: string
   name: string
-  component: ComponentType<{ resume: Resume }>
+  component: ComponentType<{ resume: Resume; previewTemplateId?: string }>
 }
 
 export const TEMPLATES: TemplateDef[] = [
-  { id: "classic", name: "经典", component: ClassicTemplate },
-  { id: "modern", name: "现代", component: ModernTemplate },
-  { id: "minimal", name: "极简", component: MinimalTemplate },
+  { id: "classic", name: "经典", component: TemplateRenderer },
+  { id: "modern", name: "现代", component: TemplateRenderer },
+  { id: "minimal", name: "极简", component: TemplateRenderer },
 ]
 
 export function getTemplate(id: string): TemplateDef | undefined {

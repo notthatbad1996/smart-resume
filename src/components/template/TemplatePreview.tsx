@@ -2,7 +2,8 @@ import { useRef, forwardRef, createContext } from "react"
 import { useReactToPrint } from "react-to-print"
 import { Button } from "@/components/ui/button"
 import { Printer, Check } from "lucide-react"
-import { TEMPLATES, getTemplate } from "./index"
+import { TEMPLATES } from "./index"
+import { TemplateRenderer } from "./TemplateRenderer"
 import type { Resume } from "@/types/resume"
 import { cn } from "@/lib/utils"
 
@@ -24,11 +25,10 @@ export interface ResumeRendererProps {
   activeSectionIndex?: number
 }
 
-export function ResumeRenderer({ resume, templateId, activeSectionIndex }: ResumeRendererProps) {
-  const Template = getTemplate(templateId)?.component ?? TEMPLATES[0].component
+export function ResumeRenderer({ resume, activeSectionIndex, ..._props }: ResumeRendererProps) {
   return (
     <TemplateContext.Provider value={{ activeSectionIndex }}>
-      <Template resume={resume} />
+      <TemplateRenderer resume={resume} />
     </TemplateContext.Provider>
   )
 }

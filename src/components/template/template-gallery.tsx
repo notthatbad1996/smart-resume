@@ -68,7 +68,7 @@ export function TemplateGallery({
                 )}
                 style={{ height: 500 }}
               >
-                <Template resume={resume} />
+                <Template resume={resume} previewTemplateId={t.id} />
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-card/20 to-transparent pointer-events-none" />
               {active && (
