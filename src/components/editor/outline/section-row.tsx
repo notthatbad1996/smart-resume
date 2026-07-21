@@ -90,10 +90,10 @@ export function SectionRow({
       <button
         onClick={onToggle}
         className={cn(
-          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2.5 text-left text-sm transition-all duration-150 rounded-lg border",
-          isActive && "bg-card border-accent/30 shadow-sm",
-          !isActive && "bg-card/80 border-border/40 hover:bg-card hover:border-border/70 hover:shadow-sm",
-          hasCritical && "border-destructive/20 hover:border-destructive/30",
+          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2.5 text-left text-sm transition-all duration-150 rounded-lg",
+          isActive && "bg-accent/[0.06]",
+          !isActive && "hover:bg-cream",
+          hasCritical && "bg-destructive/[0.04] hover:bg-destructive/[0.08]",
         )}
         title={hint}
       >
