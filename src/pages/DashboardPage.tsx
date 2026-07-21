@@ -28,7 +28,7 @@ import {
   Key,
   BarChart3,
 } from "lucide-react"
-import { useState, useMemo } from "react"
+import { useState, useMemo, memo } from "react"
 import { exportResumeToFile, importResumeFromFile } from "@/lib/import-export"
 import { TemplatePreview } from "@/components/template/TemplatePreview"
 import {
@@ -481,7 +481,7 @@ export function DashboardPage() {
   )
 }
 
-function StatCard({
+const StatCard = memo(function StatCard({
   icon: Icon,
   label,
   value,
@@ -522,7 +522,7 @@ function StatCard({
       <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
     </button>
   )
-}
+})
 
 interface ResumeCardProps {
   resume: Resume
@@ -535,7 +535,7 @@ interface ResumeCardProps {
   onDelete: () => void
 }
 
-function ResumeCard({
+const ResumeCard = memo(function ResumeCard({
   resume,
   score,
   isHovered,
@@ -642,4 +642,4 @@ function ResumeCard({
       </div>
     </div>
   )
-}
+})

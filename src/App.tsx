@@ -57,8 +57,11 @@ function HydrateGate({ children }: { children: React.ReactNode }) {
     hydrateSettings()
     hydrateChatHistory()
     hydrateJdMatch()
-    // 预加载首屏路由 DashboardPage 的代码块
+    // 预加载所有路由，避免路由切换时的 Suspense fallback 闪烁
     import("./pages/DashboardPage")
+    import("./pages/EditorPage")
+    import("./pages/PreviewPage")
+    import("./pages/SettingsPage")
   }, [hydrateResumes, hydrateSettings, hydrateChatHistory, hydrateJdMatch])
 
   useEffect(() => {

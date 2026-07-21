@@ -21,6 +21,7 @@ export function LivePreview({
   const contentRef = useRef<HTMLDivElement>(null)
   const [fitScale, setFitScale] = useState(1)
   const [fitHeight, setFitHeight] = useState<number | undefined>()
+  const [ready, setReady] = useState(false)
   const updateRef = useRef<() => void>()
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export function LivePreview({
         const s = Math.min(1, sx, sy)
         setFitScale((prev) => (Math.abs(prev - s) > 0.001 ? s : prev))
         setFitHeight((prev) => (prev !== ch * s + TOP_PAD ? ch * s + TOP_PAD : prev))
+        setReady(true)
       }
     }
 
@@ -67,8 +69,8 @@ export function LivePreview({
     <div ref={containerRef} className="relative h-full flex flex-col">
       <ScrollArea className="flex-1 bg-secondary/30">
         <div
-          className="relative overflow-hidden"
-          style={{ height: fitHeight ?? "auto", paddingTop: TOP_PAD }}
+          className="relative overflow-hidden transition-opacity duration-150"
+          style={{ height: fitHeight ?? "auto", paddingTop: TOP_PAD, opacity: ready ? 1 : 0 }}
         >
           <div
             ref={contentRef}
