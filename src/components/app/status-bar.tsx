@@ -130,10 +130,6 @@ export function StatusBar({ resume, saveState, lastSavedAt, className }: StatusB
       )}
 
       {/* 快捷键提示 */}
-      <div className="hidden sm:inline-flex items-center gap-2 text-muted-foreground/50">
-        <ShortcutHint shortcut={SHORTCUTS.UNDO} />
-        <ShortcutHint shortcut={SHORTCUTS.SAVE} />
-      </div>
       <div className="hidden md:inline-flex items-center gap-2 text-muted-foreground/50">
         <ShortcutHint shortcut={SHORTCUTS.UNDO} />
         <ShortcutHint shortcut={SHORTCUTS.REDO} />
