@@ -41,7 +41,7 @@ export function SectionOutline() {
       <ScrollArea className="flex-1">
         <div className="py-2">
           {sectionIndices.length > 0 && (
-            <ul className="space-y-1.5 px-1.5" role="listbox" aria-label="板块列表">
+            <ul className="space-y-3 px-2" role="listbox" aria-label="板块列表">
               {sectionIndices.map((index) => {
                 const section = sections[index]
                 const completion = getSectionCompletion(resume, index)

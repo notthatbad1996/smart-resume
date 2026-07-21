@@ -92,15 +92,15 @@ export function SectionRow({
       <div className="group">
         {isActive && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-accent rounded-r-full" />}
 
-        <div className="flex items-center gap-1.5 pl-1 pr-2 py-2.5">
+        <div className="flex items-center gap-2 pl-2 pr-3 py-3">
           <span className="flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
             <GripVertical className="size-3" />
           </span>
 
-          <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
+          <Icon className={cn("size-4 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
 
-          <button onClick={onJump} className="flex-1 truncate text-left text-xs text-foreground/70 hover:text-foreground transition-colors min-w-0" title={hint}>
-            <span className={cn(isActive && "font-medium text-foreground")}>{title}</span>
+          <button onClick={onJump} className="flex-1 truncate text-left text-sm text-foreground/70 hover:text-foreground transition-colors min-w-0" title={hint}>
+            <span className={cn(isActive && "font-semibold text-foreground")}>{title}</span>
           </button>
 
           {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/30 shrink-0">{itemCount}</span>}
@@ -135,7 +135,7 @@ export function SectionRow({
 
         <ProgressBar completion={completion} />
       </div>
-      {children && <div className="px-2 pb-2 space-y-1">{children}</div>}
+      {children && <div className="px-3 pb-3 space-y-1.5">{children}</div>}
     </div>
   )
 }
