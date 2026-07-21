@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef } from "react"
+import { useMemo, useState, useRef, useEffect } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { useResumeStore } from "@/store/resume-store"
 import { useAIAuditStore } from "@/store/ai-audit-store"
@@ -380,6 +380,9 @@ export function SectionOutline() {
     sections.map((_, i) => i),
   ))
 
+  const lockRef = useRef(false)
+  const lockTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
   const toggleItems = (sectionIndex: number) => {
     setExpandedItems((prev) => {
       const next = new Set(prev)
@@ -391,11 +394,17 @@ export function SectionOutline() {
 
   const jumpTo = (sectionIndex: number) => {
     setActiveIndex(sectionIndex)
+    lockRef.current = true
+    if (lockTimerRef.current) clearTimeout(lockTimerRef.current)
+    lockTimerRef.current = setTimeout(() => { lockRef.current = false }, 1500)
     scrollTo(document.querySelector(`[data-section-index="${sectionIndex}"]`))
   }
 
   const jumpToItem = (sectionIndex: number, itemIndex: number) => {
     setActiveIndex(sectionIndex)
+    lockRef.current = true
+    if (lockTimerRef.current) clearTimeout(lockTimerRef.current)
+    lockTimerRef.current = setTimeout(() => { lockRef.current = false }, 1500)
     scrollTo(
       document.querySelector(
         `[data-section-index="${sectionIndex}"] [data-item-index="${itemIndex}"]`,
@@ -405,6 +414,43 @@ export function SectionOutline() {
 
   // 确保 sections 变化后更新展开状态
   const sectionIndices = useMemo(() => sections.map((_, i) => i), [sections])
+
+  const sectionElements = useMemo(() => {
+    return document.querySelectorAll('[data-section-index]')
+  }, [sections])
+
+  useEffect(() => {
+    if (sectionElements.length === 0) return
+
+    const entriesMap = new Map<Element, number>()
+    sectionElements.forEach((el, i) => entriesMap.set(el, i))
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (lockRef.current) return
+        let maxRatio = 0
+        let maxIdx = activeIndex ?? 0
+        for (const entry of entries) {
+          const idx = entriesMap.get(entry.target)
+          if (idx === undefined) continue
+          if (entry.intersectionRatio > maxRatio) {
+            maxRatio = entry.intersectionRatio
+            maxIdx = idx
+          }
+        }
+        if (maxRatio > 0) {
+          setActiveIndex(maxIdx)
+        }
+      },
+      {
+        rootMargin: "-80px 0px -40% 0px",
+        threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+      },
+    )
+
+    sectionElements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [sectionElements])
 
   if (!resume) return null
 
