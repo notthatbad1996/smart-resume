@@ -1,5 +1,4 @@
 import { useEffect } from "react"
-import { toast } from "sonner"
 import { useResumeHistoryStore } from "@/store/resume-history-store"
 import { openAssistantChat } from "@/store/chat-trigger-store"
 import type { Resume } from "@/types/resume"
@@ -26,9 +25,7 @@ export function useEditorShortcuts({
       if (e.key === "s") {
         e.preventDefault()
         if (currentResume) {
-          updateResume(currentResume).then(() => {
-            toast.success("已保存", { duration: 1500 })
-          })
+          updateResume(currentResume)
         }
       } else if (e.key === "n") {
         e.preventDefault()
@@ -43,7 +40,6 @@ export function useEditorShortcuts({
         if (next && currentResume) {
           history.pushUndo(currentResume)
           updateResume(next)
-          toast.success("已重做", { duration: 1500 })
         }
       } else if (e.key === "z" || e.key === "Z") {
         e.preventDefault()
@@ -52,7 +48,6 @@ export function useEditorShortcuts({
         if (prev && currentResume) {
           history.pushRedo(currentResume)
           updateResume(prev)
-          toast.success("已撤销", { duration: 1500 })
         }
       } else if (e.key === ".") {
         e.preventDefault()

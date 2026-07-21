@@ -27,8 +27,8 @@
   --secondary-foreground: 235 30% 20%;
 
   /* === 中性 === */
-  --muted: 235 15% 96%;
-  --muted-foreground: 235 10% 46%;
+  --muted: 40 10% 94%;
+  --muted-foreground: 40 5% 45%;
 
   /* === 状态色: 鼠尾草绿/砖红/琥珀 === */
   --success: 155 45% 38%;
@@ -38,9 +38,9 @@
   --destructive: 0 70% 48%;
   --destructive-foreground: 0 0% 100%;
 
-  /* === 边框 / 输入 / 焦点 === */
-  --border: 235 14% 88%;
-  --input: 235 14% 88%;
+  /* === 边框 / 输入 / 焦点（暖灰）=== */
+  --border: 40 8% 86%;
+  --input: 40 8% 86%;
   --ring: 235 50% 28%;
 
   /* === 特殊 tokens === */
@@ -53,42 +53,42 @@
 }
 
 .dark {
-  --background: 235 30% 6%;
-  --foreground: 40 15% 95%;
+  --background: 240 8% 11%;
+  --foreground: 40 10% 92%;
 
-  --card: 235 28% 9%;
-  --card-foreground: 40 15% 95%;
-  --popover: 235 28% 9%;
-  --popover-foreground: 40 15% 95%;
+  --card: 240 5% 14%;
+  --card-foreground: 40 10% 92%;
+  --popover: 240 5% 14%;
+  --popover-foreground: 40 10% 92%;
 
-  --primary: 40 80% 70%;
-  --primary-foreground: 235 30% 8%;
+  --primary: 40 70% 72%;
+  --primary-foreground: 240 20% 10%;
 
-  --accent: 35 85% 60%;
-  --accent-foreground: 35 90% 10%;
+  --accent: 35 85% 58%;
+  --accent-foreground: 35 90% 8%;
 
-  --secondary: 235 25% 14%;
-  --secondary-foreground: 40 15% 95%;
+  --secondary: 240 10% 18%;
+  --secondary-foreground: 40 10% 92%;
 
-  --muted: 235 25% 14%;
-  --muted-foreground: 235 10% 65%;
+  --muted: 240 10% 18%;
+  --muted-foreground: 240 5% 60%;
 
   --success: 155 50% 50%;
-  --success-foreground: 235 30% 8%;
-  --warning: 35 85% 60%;
-  --warning-foreground: 235 30% 8%;
-  --destructive: 0 70% 55%;
+  --success-foreground: 240 20% 10%;
+  --warning: 35 85% 58%;
+  --warning-foreground: 240 20% 10%;
+  --destructive: 0 65% 55%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 235 20% 18%;
-  --input: 235 20% 18%;
-  --ring: 40 80% 70%;
+  --border: 240 6% 22%;
+  --input: 240 6% 22%;
+  --ring: 40 70% 72%;
 
-  --gold: 35 85% 60%;
-  --gold-foreground: 35 90% 10%;
+  --gold: 35 85% 58%;
+  --gold-foreground: 35 90% 8%;
   --sage: 155 50% 50%;
-  --ink: 40 15% 95%;
-  --cream: 235 25% 11%;
+  --ink: 40 10% 92%;
+  --cream: 240 5% 13%;
 }
 
 @theme inline {

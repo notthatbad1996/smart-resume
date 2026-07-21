@@ -137,7 +137,7 @@ export function SectionWrapper({
         )}
       </header>
 
-      <CollapsibleContent>
+      <CollapsibleContent className="animate-fade-up">
         <div className="px-4 pb-4">{children}</div>
       </CollapsibleContent>
 

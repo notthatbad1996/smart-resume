@@ -11,15 +11,14 @@ import {
   FileText,
   Wand2,
   Eye,
-  Keyboard,
   ArrowRight,
   Check,
   Plus,
   Upload,
+  Download,
   Key,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { SHORTCUTS } from "@/lib/shortcuts"
 
 const ONBOARDED_KEY = "smart-resume.onboarded.v3"
 
@@ -101,10 +100,10 @@ export function OnboardingModal({
       ),
     },
     {
-      title: "高效操作",
-      description: "记住这些快捷键, 让你快人一步",
-      icon: Keyboard,
-      content: <ShortcutsList />,
+      title: "隐私优先",
+      description: "你的数据只属于你",
+      icon: Key,
+      content: <PrivacyStep />,
     },
   ]
 
@@ -302,45 +301,53 @@ function ActionCard({
   )
 }
 
-function ShortcutsList() {
-  const appShortcuts: { keys: string[]; desc: string }[] = [
-    { keys: [...SHORTCUTS.SEARCH.keys], desc: "打开命令面板 (全局搜索、跳转)" },
-    { keys: [...SHORTCUTS.SAVE.keys], desc: "立即保存当前简历" },
-    { keys: [...SHORTCUTS.UNDO.keys], desc: "撤销上一步操作" },
-    { keys: [...SHORTCUTS.REDO.keys], desc: "重做已撤销的操作" },
-    { keys: [...SHORTCUTS.NEW.keys], desc: "一键生成示例简历" },
-    { keys: [...SHORTCUTS.EXPORT_PDF.keys], desc: "导出当前简历为 PDF" },
-    { keys: [...SHORTCUTS.AI_COACH.keys], desc: "打开 AI 教练面板" },
-    { keys: [...SHORTCUTS.PREVIEW.keys], desc: "全屏预览与模板切换" },
-  ]
-  const navShortcuts = [
-    { keys: ["↑", "↓"], desc: "命令面板中上下选择" },
-    { keys: ["↵"], desc: "确认选择" },
-    { keys: ["esc"], desc: "关闭对话框" },
-  ]
-  const shortcuts = [...appShortcuts, ...navShortcuts]
+function PrivacyStep() {
   return (
-    <div className="space-y-1.5">
-      {shortcuts.map((s, i) => (
-        <div
-          key={i}
-          className="flex items-center justify-between px-3 py-2 rounded-md hover:bg-secondary/40"
-        >
-          <span className="text-sm text-foreground/80">{s.desc}</span>
-          <span className="flex items-center gap-1">
-            {s.keys.map((k, j) => (
-              <kbd
-                key={j}
-                className="text-[10px] font-mono min-w-[24px] text-center bg-background border border-border rounded px-1.5 py-0.5"
-              >
-                {k}
-              </kbd>
-            ))}
-          </span>
+    <div className="space-y-4">
+      <div className="rounded-lg bg-accent/5 border border-accent/20 p-4 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="size-8 rounded-lg bg-sage/15 flex items-center justify-center shrink-0">
+            <Key className="size-4 text-sage" />
+          </div>
+          <div>
+            <div className="text-sm font-semibold mb-0.5">所有数据保存在你浏览器中</div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              你的简历、设置、AI 改写记录全部存储在浏览器本地 (IndexedDB)，我们看不到你的简历，也不会上传到任何服务器。
+            </p>
+          </div>
         </div>
-      ))}
-      <p className="text-[10px] text-muted-foreground/70 mt-3 px-3">
-        在 Mac 上用 ⌘ (Command), Windows/Linux 用 Ctrl
+      </div>
+
+      <div className="rounded-lg border border-border/60 p-4 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="size-8 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
+            <Sparkles className="size-4 text-accent" />
+          </div>
+          <div>
+            <div className="text-sm font-semibold mb-0.5">AI 也在本地运行</div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              API Key 只存在你的浏览器中。AI 写请求通过本地代理转发，你的简历内容不会被用于训练模型。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-border/60 p-4 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="size-8 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+            <Download className="size-4 text-muted-foreground" />
+          </div>
+          <div>
+            <div className="text-sm font-semibold mb-0.5">你随时可以导出或删除</div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              所有数据可一键导出为纯 JSON 文件，不包含任何元数据。删除简历后数据即从你的浏览器中移除。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-[10px] text-muted-foreground/60 text-center pt-1">
+        右上角始终显示 <span className="text-sage/80 font-medium">本地储存</span> 标志，提醒你的数据状态
       </p>
     </div>
   )

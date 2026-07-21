@@ -2,7 +2,8 @@ import type { Resume } from "@/types/resume"
 import { ResumeSchema } from "@/types/resume"
 
 export function exportResumeToFile(resume: Resume) {
-  const blob = new Blob([JSON.stringify(resume, null, 2)], { type: "application/json" })
+  const data = { exportedAt: new Date().toISOString(), format: "smart-resume-v1", resume }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url

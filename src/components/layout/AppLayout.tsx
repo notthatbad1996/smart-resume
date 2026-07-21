@@ -65,6 +65,12 @@ export function AppLayout() {
 
         <div className="flex-1" />
 
+        {/* 隐私标签 */}
+        <div className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium text-sage/80 bg-sage/10 border border-sage/20 mr-1">
+          <span className="size-2 rounded-full bg-sage animate-pulse-ring" />
+          本地储存
+        </div>
+
         {/* 右侧操作 */}
         <div className="flex items-center gap-1">
           <button
