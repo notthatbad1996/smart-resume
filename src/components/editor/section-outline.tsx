@@ -2,7 +2,9 @@ import { useMemo, useState, useRef, useEffect } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { useResumeStore } from "@/store/resume-store"
 import { useAIAuditStore } from "@/store/ai-audit-store"
-import { getSectionCompletion, getSectionHint } from "@/lib/resume-scoring"
+import { getSectionCompletion, getSectionHint, calculateHealthScore } from "@/lib/resume-scoring"
+import { formatDistanceToNow } from "date-fns"
+import { zhCN } from "date-fns/locale"
 import { cn } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
@@ -25,7 +27,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react"
-import type { ResumeSection } from "@/types/resume"
+import type { ResumeSection, Resume } from "@/types/resume"
 
 /* ───────── DnD types ───────── */
 
@@ -599,12 +601,22 @@ export function SectionOutline() {
     return () => observer.disconnect()
   }, [sectionElements])
 
+  const lastAuditedAt = useAIAuditStore((s) => s.lastAuditedAt)
+  const timeAgo = lastAuditedAt
+    ? formatDistanceToNow(lastAuditedAt, { addSuffix: true, locale: zhCN })
+    : null
+
+  const runAudit = useAIAuditStore((s) => s.runAudit)
+  const runAuditHandler = () => {
+    if (resume) runAudit(resume, { force: true })
+  }
+
   if (!resume) return null
 
   return (
     <div className="h-full flex flex-col bg-secondary/15 select-none text-xs">
       {/* ═══ 基本信息概要 ═══ */}
-      <BasicInfoCard sections={sections} />
+      <BasicInfoCard sections={sections} resume={resume} />
 
       {/* ═══ 导航区域 ═══ */}
       <ScrollArea className="flex-1">
@@ -735,6 +747,17 @@ export function SectionOutline() {
                     <span className="font-semibold text-foreground/85">AI 教练</span>
                     <br />
                     可对整份简历进行深度分析、针对性改写与优化建议。
+                    {lastAuditedAt && (
+                      <span className="block text-[10px] text-muted-foreground/40 mt-0.5">
+                        {timeAgo}体检
+                      </span>
+                    )}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); runAuditHandler() }}
+                      className="mt-1.5 text-[10px] text-accent/60 hover:text-accent transition-colors"
+                    >
+                      立即体检
+                    </button>
                     <span className="block mt-1 text-accent/80 font-medium">⌘. 打开</span>
                   </div>
                 </div>
@@ -752,73 +775,66 @@ export function SectionOutline() {
 
 /* ───────── 基本信息卡片 ───────── */
 
-function BasicInfoCard({ sections }: { sections: readonly import("@/types/resume").ResumeSection[] }) {
+function BasicInfoCard({ sections, resume }: { sections: readonly ResumeSection[]; resume: Resume | null }) {
   const basic = sections.find((s) => s.kind === "basic")
+  const [collapsed, setCollapsed] = useState(false)
   if (!basic || basic.kind !== "basic") return null
-
   const { fields } = basic
   const hasAny = fields.name || fields.title || fields.email || fields.phone || fields.location
   if (!hasAny) return null
 
+  const health = resume ? calculateHealthScore(resume) : 0
+
   return (
-    <div className="px-3.5 py-2.5 border-b border-border/25 bg-background/20">
-      <div className="space-y-1.5">
-        {(fields.name || fields.title) && (
-          <div className="flex items-center gap-2 text-sm">
+    <div className="border-b border-border/25 bg-background/20">
+      <button
+        onClick={() => setCollapsed(!collapsed)}
+        className="w-full flex items-center justify-between px-3 py-2 hover:bg-secondary/40 transition-colors"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          {fields.name && (
+            <span className="size-6 rounded-full bg-accent/10 text-accent flex items-center justify-center text-xs font-semibold shrink-0">
+              {fields.name.charAt(0)}
+            </span>
+          )}
+          <div className="min-w-0 text-left">
             {fields.name && (
-              <span className="font-semibold text-foreground truncate" title={fields.name}>
-                {fields.name}
-              </span>
+              <div className="text-xs font-medium text-foreground truncate">{fields.name}</div>
             )}
             {fields.title && (
-              <span className="text-muted-foreground truncate" title={fields.title}>
-                {fields.title}
-              </span>
+              <div className="text-[10px] text-muted-foreground truncate">{fields.title}</div>
             )}
           </div>
-        )}
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          {fields.email && (
-            <span className="inline-flex items-center gap-1 truncate max-w-[160px]" title={fields.email}>
-              <svg className="size-3 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <rect x="2" y="4" width="20" height="16" rx="2" /><path d="M22 4L12 13 2 4" />
-              </svg>
-              {fields.email}
-            </span>
-          )}
-          {fields.phone && (
-            <span className="inline-flex items-center gap-1" title={fields.phone}>
-              <svg className="size-3 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
-              </svg>
-              {fields.phone}
-            </span>
-          )}
-          {fields.location && (
-            <span className="inline-flex items-center gap-1 truncate max-w-[120px]" title={fields.location}>
-              <svg className="size-3 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M12 2a8 8 0 00-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 00-8-8z" /><circle cx="12" cy="10" r="3" />
-              </svg>
-              {fields.location}
-            </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {/* 健康评分微条 */}
+          <div className="w-12 h-1.5 bg-border/20 rounded-full overflow-hidden">
+            <div
+              className={cn(
+                "h-full rounded-full transition-all duration-500",
+                health >= 80 ? "bg-emerald-400" : health >= 50 ? "bg-amber-400" : "bg-red-400",
+              )}
+              style={{ width: `${health}%` }}
+            />
+          </div>
+          <ChevronRight className={cn("size-3 text-muted-foreground/30 transition-transform", collapsed && "rotate-90")} />
+        </div>
+      </button>
+      {!collapsed && (
+        <div className="px-3 pb-2 space-y-1 text-[10px] text-muted-foreground">
+          {fields.email && <div className="truncate">{fields.email}</div>}
+          {fields.phone && <div className="truncate">{fields.phone}</div>}
+          {fields.location && <div className="truncate">{fields.location}</div>}
+          {fields.links && fields.links.length > 0 && (
+            <div className="flex flex-wrap gap-x-2">
+              {fields.links.slice(0, 2).map((link, i) => (
+                <span key={i} className="truncate max-w-[120px] text-accent/60">{link.label || link.url}</span>
+              ))}
+              {fields.links.length > 2 && <span className="text-muted-foreground/40">+{fields.links.length - 2}</span>}
+            </div>
           )}
         </div>
-        {fields.links && fields.links.length > 0 && (
-          <div className="flex flex-wrap gap-2 text-[11px]">
-            {fields.links.slice(0, 2).map((link, i) => (
-              <span key={i} className="inline-flex items-center gap-1 text-accent/70 truncate max-w-[130px]" title={link.url}>
-                <svg className="size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
-                </svg>
-                {link.label || link.url}
-              </span>
-            ))}
-            {fields.links.length > 2 && (
-              <span className="text-muted-foreground/50">+{fields.links.length - 2}</span>
-            )}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }
