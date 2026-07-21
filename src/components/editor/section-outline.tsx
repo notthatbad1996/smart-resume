@@ -22,6 +22,7 @@ import {
   Plus,
   Copy,
   Trash2,
+  X,
   type LucideIcon,
 } from "lucide-react"
 import type { ResumeSection } from "@/types/resume"
@@ -352,16 +353,20 @@ function ItemDraggableRow({
   kind: _kind,
   label,
   sublabel,
+  meta,
   Icon,
   onClick,
+  onDelete,
 }: {
   sectionIndex: number
   itemIndex: number
   kind: string
   label: string
   sublabel?: string
+  meta?: string
   Icon: LucideIcon
   onClick: () => void
+  onDelete?: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const editResume = useResumeStore((s) => s.editResume)
@@ -426,14 +431,26 @@ function ItemDraggableRow({
         onClick={onClick}
         className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-left text-muted-foreground/70 hover:text-foreground hover:bg-secondary/60 transition-colors group"
       >
-        <Icon className="size-3 shrink-0 text-muted-foreground/40 group-hover:text-muted-foreground/60" />
-        <span className="flex-1 truncate">{label}</span>
-        {sublabel && (
-          <span className="text-[10px] text-muted-foreground/50 truncate max-w-[90px]">
-            {sublabel}
-          </span>
-        )}
-      </button>
+          <Icon className="size-3 shrink-0 text-muted-foreground/40 group-hover:text-muted-foreground/60" />
+          <span className="flex-1 truncate">{label}</span>
+          {meta && (
+            <span className="text-[10px] text-muted-foreground/40 truncate max-w-[100px] shrink-0">
+              {meta}
+            </span>
+          )}
+          {sublabel && (
+            <span className="text-[10px] text-muted-foreground/50 truncate max-w-[90px]">
+              {sublabel}
+            </span>
+          )}
+          <button
+            onClick={(e) => { e.stopPropagation(); onDelete?.() }}
+            className="opacity-0 group-hover:opacity-100 size-4 rounded-sm hover:bg-destructive/20 flex items-center justify-center text-muted-foreground/30 hover:text-destructive transition-all shrink-0"
+            title="删除"
+          >
+            <X className="size-2.5" />
+          </button>
+        </button>
     </div>
   )
 }
@@ -445,6 +462,7 @@ export function SectionOutline() {
     s.resumes.find((r) => r.id === s.currentId) ?? null,
   )
   const auditIssues = useAIAuditStore((s) => s.issues)
+  const editResume = useResumeStore((s) => s.editResume)
 
   const sections = resume?.sections ?? []
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
@@ -512,6 +530,16 @@ export function SectionOutline() {
     editResume({ ...resume, sections: nextSections, meta: { ...resume.meta, updatedAt: new Date().toISOString() } })
   }
 
+  const deleteItem = (sectionIndex: number, itemIndex: number) => {
+    if (!resume) return
+    const section = resume.sections[sectionIndex]
+    if (!('items' in section)) return
+    const items = section.items.filter((_, i) => i !== itemIndex)
+    const nextSections = [...resume.sections]
+    nextSections[sectionIndex] = { ...section, items } as ResumeSection
+    editResume({ ...resume, sections: nextSections, meta: { ...resume.meta, updatedAt: new Date().toISOString() } })
+  }
+
   // 确保 sections 变化后更新展开状态
   const sectionIndices = useMemo(() => sections.map((_, i) => i), [sections])
 
@@ -563,7 +591,28 @@ export function SectionOutline() {
       <ScrollArea className="flex-1">
         <div className="py-2">
           {sectionIndices.length > 0 && (
-            <ul className="space-y-0.5 px-1.5" role="listbox" aria-label="板块列表">
+            <>
+              {/* 全部展开/收起 */}
+              {sectionIndices.filter((i) => hasItems(sections[i])).length >= 2 && (
+                <div className="flex items-center justify-end px-3 py-1">
+                  <button
+                    onClick={() => {
+                      const allExpanded = sectionIndices.every(
+                        (i) => !hasItems(sections[i]) || expandedItems.has(i),
+                      )
+                      if (allExpanded) {
+                        setExpandedItems(new Set())
+                      } else {
+                        setExpandedItems(new Set(sectionIndices.filter((i) => hasItems(sections[i]))))
+                      }
+                    }}
+                    className="text-[10px] text-muted-foreground/40 hover:text-accent transition-colors"
+                  >
+                    {sectionIndices.every((i) => !hasItems(sections[i]) || expandedItems.has(i)) ? "全部收起" : "全部展开"}
+                  </button>
+                </div>
+              )}
+              <ul className="space-y-0.5 px-1.5" role="listbox" aria-label="板块列表">
               {sectionIndices.map((index) => {
                 const section = sections[index]
                 const completion = getSectionCompletion(resume!, index)
@@ -618,6 +667,15 @@ export function SectionOutline() {
                             {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
                               const { label, sublabel } = getItemLabel(section.kind, item)
                               const ItemIcon = ITEM_ICON[section.kind] ?? FileText
+                              const meta = section.kind === "experience"
+                                ? `${(item as { startDate?: string; endDate?: string }).startDate ?? ""} - ${(item as { endDate?: string }).endDate || "至今"}`
+                                : section.kind === "education"
+                                ? `${(item as { startDate?: string; endDate?: string }).startDate ?? ""} - ${(item as { endDate?: string }).endDate || "至今"}`
+                                : section.kind === "project"
+                                ? `${(item as { bullets?: string[] }).bullets?.length ?? 0} 项要点`
+                                : section.kind === "skill"
+                                ? `${(item as { items?: string[] }).items?.filter(Boolean).length ?? 0} 项`
+                                : undefined
                               return (
                                 <li key={itemIdx}>
                                   <ItemDraggableRow
@@ -626,8 +684,10 @@ export function SectionOutline() {
                                     kind={section.kind}
                                     label={label}
                                     sublabel={sublabel}
+                                    meta={meta}
                                     Icon={ItemIcon}
                                     onClick={() => jumpToItem(index, itemIdx)}
+                                    onDelete={() => deleteItem(index, itemIdx)}
                                   />
                                 </li>
                               )
@@ -640,6 +700,7 @@ export function SectionOutline() {
                 )
               })}
             </ul>
+            </>
           )}
 
           {/* AI 教练入口 */}
