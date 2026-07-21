@@ -237,10 +237,10 @@ function SectionDraggableRow({
       )}
     >
       {/* 拖拽指示线 */}
-      {dropIndicator === "top" && (
+      {isOver && dropIndicator === "top" && (
         <div className="absolute -top-0.5 left-6 right-2 h-0.5 bg-accent/70 rounded-full z-10" />
       )}
-      {dropIndicator === "bottom" && (
+      {isOver && dropIndicator === "bottom" && (
         <div className="absolute -bottom-0.5 left-6 right-2 h-0.5 bg-accent/70 rounded-full z-10" />
       )}
       {/* 板块标题行 */}
