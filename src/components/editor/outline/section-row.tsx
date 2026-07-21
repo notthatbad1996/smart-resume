@@ -119,36 +119,38 @@ export function SectionRow({
 
         {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/30 shrink-0">{itemCount}</span>}
 
-        {completion >= 100 ? (
-          <Check className="size-2.5 text-sage/60 shrink-0" strokeWidth={2.5} />
-        ) : completion > 0 ? (
-          <span className="text-[10px] tabular-nums text-muted-foreground/35 shrink-0 font-medium">{completion}%</span>
-        ) : null}
-
-        {issueCount > 0 && (
-          <span className={cn(
-            "tabular-nums shrink-0 size-4 flex items-center justify-center rounded-sm text-[9px] font-semibold leading-none",
-            hasCritical ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400" : "bg-accent/10 text-accent",
-          )}>
-            {issueCount}
-          </span>
-        )}
-
-        <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-px opacity-0 group-hover:opacity-100 transition-opacity duration-150" style={{ transitionDelay: "150ms" }}>
-          {showItems && (
-            <button onClick={(e) => { e.stopPropagation(); onAddItem?.() }}
+        <div className="flex items-center gap-1 shrink-0 min-w-[48px] justify-end">
+          <div className="flex items-center gap-1 group-hover:opacity-0 transition-opacity duration-150">
+            {completion >= 100 ? (
+              <Check className="size-2.5 text-sage/60 shrink-0" strokeWidth={2.5} />
+            ) : completion > 0 ? (
+              <span className="text-[10px] tabular-nums text-muted-foreground/35 shrink-0 font-medium">{completion}%</span>
+            ) : null}
+            {issueCount > 0 && (
+              <span className={cn(
+                "tabular-nums shrink-0 size-4 flex items-center justify-center rounded-sm text-[9px] font-semibold leading-none",
+                hasCritical ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400" : "bg-accent/10 text-accent",
+              )}>
+                {issueCount}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-px opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+            {showItems && (
+              <button onClick={(e) => { e.stopPropagation(); onAddItem?.() }}
+                className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
+                <Plus className="size-3" />
+              </button>
+            )}
+            <button onClick={(e) => { e.stopPropagation(); onDuplicate?.() }}
               className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
-              <Plus className="size-3" />
+              <Copy className="size-3" />
             </button>
-          )}
-          <button onClick={(e) => { e.stopPropagation(); onDuplicate?.() }}
-            className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10">
-            <Copy className="size-3" />
-          </button>
-          <button onClick={(e) => { e.stopPropagation(); onDelete?.() }}
-            className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
-            <Trash2 className="size-3" />
-          </button>
+            <button onClick={(e) => { e.stopPropagation(); onDelete?.() }}
+              className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+              <Trash2 className="size-3" />
+            </button>
+          </div>
         </div>
 
         <ProgressBar completion={completion} />
