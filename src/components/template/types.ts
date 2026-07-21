@@ -30,8 +30,10 @@ export interface ThemeConfig {
   fontFamily: string
   fontSize: {
     sidebarTitle: number
+    sidebarItemTitle: number
     sidebarBody: number
     mainTitle: number
+    mainItemTitle: number
     mainBody: number
   }
   spacing: {
@@ -70,8 +72,10 @@ export const ThemeConfigSchema: z.ZodType<ThemeConfig> = z.object({
   fontFamily: z.string(),
   fontSize: z.object({
     sidebarTitle: z.number(),
+    sidebarItemTitle: z.number(),
     sidebarBody: z.number(),
     mainTitle: z.number(),
+    mainItemTitle: z.number(),
     mainBody: z.number(),
   }),
   spacing: z.object({

@@ -32,9 +32,9 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
   const sidebarTheme = {
     ...sectionThemeFromConfig(theme, "sidebar"),
     sectionTitle: `font-bold uppercase tracking-wider mb-2 text-[${theme.fontSize.sidebarTitle}px]`,
-    itemCompany: "font-semibold",
     itemRole: `opacity-70 text-[${theme.fontSize.sidebarBody - 1}px]`,
     itemBulletList: `list-disc list-inside space-y-0.5 text-[${theme.fontSize.sidebarBody}px]`,
+    itemDate: `text-[${theme.fontSize.sidebarBody - 1}px] mb-1`,
   }
 
   return (
