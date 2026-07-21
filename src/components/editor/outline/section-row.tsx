@@ -79,65 +79,63 @@ export function SectionRow({
   drag(drop(ref))
 
   return (
-    <div ref={ref} className={cn("relative group", isDragging && "opacity-40")}>
+    <div
+      ref={ref}
+      className={cn(
+        "relative rounded-lg border bg-card transition-all duration-150",
+        isActive ? "border-accent/30 shadow-sm" : "border-border/40 hover:border-border/60 hover:shadow-sm",
+        hasCritical && "border-destructive/20",
+        isDragging && "opacity-40",
+      )}
+    >
       {isOver && dropIndicator && <div className="absolute left-3 right-2 h-px bg-accent z-10" />}
-      <button
-        onClick={onJump}
-        className={cn(
-          "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2.5 text-left text-sm transition-all duration-150 rounded-lg",
-          isActive && "bg-accent/[0.06]",
-          !isActive && "hover:bg-cream",
-          hasCritical && "bg-destructive/[0.04] hover:bg-destructive/[0.08]",
-        )}
-        title={hint}
-      >
+      <div className="group">
         {isActive && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-accent rounded-r-full" />}
 
-        <span className="flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-          <GripVertical className="size-3" />
-        </span>
-
-        <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
-
-        <span className={cn("flex-1 truncate min-w-0 text-xs", isActive ? "text-foreground font-medium" : "text-foreground/70")}>
-          {title}
-        </span>
-
-        {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/30 shrink-0">{itemCount}</span>}
-
-        <div className="flex items-center gap-1 shrink-0 min-w-[36px] justify-end group-hover:hidden">
-          {completion >= 100 ? (
-            <Check className="size-2.5 text-sage/60 shrink-0" strokeWidth={2.5} />
-          ) : completion > 0 ? (
-            <span className="text-[10px] tabular-nums text-muted-foreground/35 shrink-0 font-medium">{completion}%</span>
-          ) : null}
-          {issueCount > 0 && (
-            <span className={cn(
-              "tabular-nums shrink-0 size-4 flex items-center justify-center rounded-sm text-[9px] font-semibold leading-none",
-              hasCritical ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400" : "bg-accent/10 text-accent",
-            )}>
-              {issueCount}
-            </span>
-          )}
-        </div>
-
-        <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
-          {onAddItem && (
-            <span onClick={(e) => { e.stopPropagation(); onAddItem() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors">
-              <Plus className="size-3" />
-            </span>
-          )}
-          <span onClick={(e) => { e.stopPropagation(); onDuplicate?.() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors">
-            <Copy className="size-3" />
+        <div className="flex items-center gap-1.5 pl-1 pr-2 py-2.5">
+          <span className="flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+            <GripVertical className="size-3" />
           </span>
-          <span onClick={(e) => { e.stopPropagation(); onDelete?.() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-colors">
-            <Trash2 className="size-3" />
-          </span>
+
+          <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
+
+          <button onClick={onJump} className="flex-1 truncate text-left text-xs text-foreground/70 hover:text-foreground transition-colors min-w-0" title={hint}>
+            <span className={cn(isActive && "font-medium text-foreground")}>{title}</span>
+          </button>
+
+          {itemCount && <span className="text-[10px] tabular-nums text-muted-foreground/30 shrink-0">{itemCount}</span>}
+
+          <div className="flex items-center gap-1 shrink-0 min-w-[36px] justify-end group-hover:hidden">
+            {completion >= 100 ? (
+              <Check className="size-2.5 text-sage/60 shrink-0" strokeWidth={2.5} />
+            ) : completion > 0 ? (
+              <span className="text-[10px] tabular-nums text-muted-foreground/35 shrink-0 font-medium">{completion}%</span>
+            ) : null}
+            {issueCount > 0 && (
+              <span className={cn("tabular-nums shrink-0 size-4 flex items-center justify-center rounded-sm text-[9px] font-semibold leading-none", hasCritical ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400" : "bg-accent/10 text-accent")}>
+                {issueCount}
+              </span>
+            )}
+          </div>
+
+          <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
+            {onAddItem && (
+              <span onClick={(e) => { e.stopPropagation(); onAddItem() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors">
+                <Plus className="size-3" />
+              </span>
+            )}
+            <span onClick={(e) => { e.stopPropagation(); onDuplicate?.() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors">
+              <Copy className="size-3" />
+            </span>
+            <span onClick={(e) => { e.stopPropagation(); onDelete?.() }} className="size-5 flex items-center justify-center rounded-sm text-muted-foreground/40 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-colors">
+              <Trash2 className="size-3" />
+            </span>
+          </div>
         </div>
 
         <ProgressBar completion={completion} />
-      </button>
-      {children}
+      </div>
+      {children && <div className="px-1 pb-1.5">{children}</div>}
     </div>
   )
 }

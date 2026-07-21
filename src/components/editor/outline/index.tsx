@@ -41,7 +41,7 @@ export function SectionOutline() {
       <ScrollArea className="flex-1">
         <div className="py-2">
           {sectionIndices.length > 0 && (
-            <ul className="px-1.5" role="listbox" aria-label="板块列表">
+            <ul className="space-y-1.5 px-1.5" role="listbox" aria-label="板块列表">
               {sectionIndices.map((index) => {
                 const section = sections[index]
                 const completion = getSectionCompletion(resume, index)
@@ -91,7 +91,7 @@ export function SectionOutline() {
                     >
                       {hasItems(section) && (
                         section.kind === "basic" ? (
-                          <div className="ml-8 mt-1 mb-0.5 border-l border-border/10 pl-2.5 space-y-0.5">
+                          <div className="ml-8 border-l border-border/10 pl-2.5 space-y-0.5">
                             {(Object.entries((section as { fields: Record<string, unknown> }).fields) as [string, unknown][]).filter(([k, v]) => v && typeof v === "string" && k !== "summary").map(([key, val]) => (
                               <div key={key} className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/60 rounded-sm">
                                 <span className="text-[10px] text-muted-foreground/35 w-8 shrink-0">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
@@ -100,7 +100,7 @@ export function SectionOutline() {
                             ))}
                           </div>
                         ) : (
-                          <ul className="ml-8 mt-1 mb-0.5 border-l border-border/10 pl-2.5">
+                            <ul className="ml-8 border-l border-border/10 pl-2.5">
                             {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
                               const { label, sublabel } = getItemLabel(section.kind, item)
                               const ItemIcon = ITEM_ICON[section.kind] ?? FileText
