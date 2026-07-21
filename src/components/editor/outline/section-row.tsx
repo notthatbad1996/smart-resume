@@ -2,46 +2,40 @@ import { useState, useRef } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { useResumeStore } from "@/store/resume-store"
 import { cn } from "@/lib/utils"
-import { ChevronRight, Check, Circle, GripVertical, Plus, Copy, Trash2, MoreHorizontal, type LucideIcon } from "lucide-react"
+import { Check, Circle, GripVertical, Plus, Copy, Trash2, type LucideIcon } from "lucide-react"
 import { ProgressBar } from "./progress-bar"
 import { SECTION_DND } from "./utils"
 import type { ResumeSection } from "@/types/resume"
 
 export function SectionRow({
   index,
-  section,
   completion,
   hint,
   issueCount,
   hasCritical,
   isActive,
-  isExpanded,
-  showItems,
   Icon,
   status,
   itemCount,
   onAddItem,
   onDuplicate,
   onDelete,
-  onToggle,
+  onJump,
   children,
 }: {
   index: number
-  section: ResumeSection
   completion: number
   hint: string
   issueCount: number
   hasCritical: boolean
   isActive: boolean
-  isExpanded: boolean
-  showItems: boolean
   Icon: LucideIcon
   status: "done" | "empty" | "progress"
   itemCount?: string
   onAddItem?: () => void
   onDuplicate?: () => void
   onDelete?: () => void
-  onToggle: () => void
+  onJump: () => void
   children: React.ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -88,7 +82,7 @@ export function SectionRow({
     <div ref={ref} className={cn("relative group", isDragging && "opacity-40")}>
       {isOver && dropIndicator && <div className="absolute left-3 right-2 h-px bg-accent z-10" />}
       <button
-        onClick={onToggle}
+        onClick={onJump}
         className={cn(
           "relative w-full flex items-center gap-1.5 pl-1 pr-2 py-2.5 text-left text-sm transition-all duration-150 rounded-lg",
           isActive && "bg-accent/[0.06]",
@@ -103,13 +97,9 @@ export function SectionRow({
           <GripVertical className="size-3" />
         </span>
 
-        {showItems ? (
-          <ChevronRight className={cn("size-3 shrink-0 text-muted-foreground/30 transition-transform duration-150", isExpanded && "rotate-90 text-accent/70")} />
-        ) : (
-          <div className={cn("size-3 shrink-0 rounded-full", status === "done" && "text-sage", status === "empty" && "text-muted-foreground/20", status === "progress" && "text-accent")}>
-            {status === "done" ? <Check className="size-3" strokeWidth={2.5} /> : <Circle className={cn("size-3", status === "progress" && "fill-current/60")} />}
-          </div>
-        )}
+        <div className={cn("size-3 shrink-0 rounded-full", status === "done" && "text-sage", status === "empty" && "text-muted-foreground/20", status === "progress" && "text-accent")}>
+          {status === "done" ? <Check className="size-3" strokeWidth={2.5} /> : <Circle className={cn("size-3", status === "progress" && "fill-current/60")} />}
+        </div>
 
         <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
 

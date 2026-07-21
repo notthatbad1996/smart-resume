@@ -9,7 +9,6 @@ export function useOutlineState() {
 
   const sections = resume?.sections ?? []
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
-  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set(sections.map((_, i) => i)))
 
   const lockRef = useRef(false)
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -42,15 +41,6 @@ export function useOutlineState() {
     sectionElements.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [sectionElements])
-
-  const toggleItems = (sectionIndex: number) => {
-    setExpandedItems((prev) => {
-      const next = new Set(prev)
-      if (next.has(sectionIndex)) next.delete(sectionIndex)
-      else next.add(sectionIndex)
-      return next
-    })
-  }
 
   const jumpTo = (sectionIndex: number) => {
     setActiveIndex(sectionIndex)
@@ -110,11 +100,8 @@ export function useOutlineState() {
     resume,
     sections,
     activeIndex,
-    expandedItems,
     sectionIndices,
     setActiveIndex,
-    setExpandedItems,
-    toggleItems,
     jumpTo,
     jumpToItem,
     addItem,

@@ -26,8 +26,8 @@ import {
 
 export function SectionOutline() {
   const {
-    resume, sections, activeIndex, expandedItems, sectionIndices,
-    setExpandedItems, toggleItems, jumpTo, jumpToItem,
+    resume, sections, activeIndex, sectionIndices,
+    jumpTo, jumpToItem,
     addItem, duplicateSection, deleteSection, deleteItem,
   } = useOutlineState()
 
@@ -41,144 +41,118 @@ export function SectionOutline() {
       <ScrollArea className="flex-1">
         <div className="py-2">
           {sectionIndices.length > 0 && (
-            <>
-              {sectionIndices.filter((i) => hasItems(sections[i])).length >= 2 && (
-                <div className="flex items-center justify-end px-3 py-1">
-                  <button
-                    onClick={() => {
-                      const allExpanded = sectionIndices.every((i) => !hasItems(sections[i]) || expandedItems.has(i))
-                      if (allExpanded) setExpandedItems(new Set())
-                      else setExpandedItems(new Set(sectionIndices.filter((i) => hasItems(sections[i]))))
-                    }}
-                    className="text-[10px] text-muted-foreground/40 hover:text-accent hover:bg-accent/10 rounded px-1.5 py-0.5 transition-colors"
-                  >
-                    {sectionIndices.every((i) => !hasItems(sections[i]) || expandedItems.has(i)) ? "全部收起" : "全部展开"}
-                  </button>
-                </div>
-              )}
-              <ul className="px-1.5" role="listbox" aria-label="板块列表">
-                {sectionIndices.map((index) => {
-                  const section = sections[index]
-                  const completion = getSectionCompletion(resume, index)
-                  const hint = getSectionHint(resume, index)
-                  const issueCount = auditIssues.filter((iss) => iss.sectionId === sections[index]?.id).length
-                  const hasCritical = auditIssues.some((iss) => iss.sectionId === sections[index]?.id && iss.type === "critical")
-                  const Icon = SECTION_KIND_ICON[section.kind] ?? FileText
-                  const isActive = activeIndex === index
-                  const status = completion >= 100 ? "done" : completion === 0 ? "empty" : "progress"
-                  const showItems = hasItems(section)
-                  const isExpanded = expandedItems.has(index)
-                  const itemCount = section.kind === "basic"
-                    ? `${Object.values((section as { fields: Record<string, unknown> }).fields).filter(Boolean).length} 项`
-                    : `${(section as { items: unknown[] }).items?.length ?? 0}段`
+            <ul className="px-1.5" role="listbox" aria-label="板块列表">
+              {sectionIndices.map((index) => {
+                const section = sections[index]
+                const completion = getSectionCompletion(resume, index)
+                const hint = getSectionHint(resume, index)
+                const issueCount = auditIssues.filter((iss) => iss.sectionId === sections[index]?.id).length
+                const hasCritical = auditIssues.some((iss) => iss.sectionId === sections[index]?.id && iss.type === "critical")
+                const Icon = SECTION_KIND_ICON[section.kind] ?? FileText
+                const isActive = activeIndex === index
+                const status = completion >= 100 ? "done" : completion === 0 ? "empty" : "progress"
+                const itemCount = section.kind === "basic"
+                  ? `${Object.values((section as { fields: Record<string, unknown> }).fields).filter(Boolean).length} 项`
+                  : `${(section as { items: unknown[] }).items?.length ?? 0}段`
 
-                  return (
-                    <li key={`${section.kind}-${index}`} role="option" aria-selected={isActive}>
-                      <SectionRow
-                        index={index}
-                        section={section}
-                        completion={completion}
-                        hint={hint}
-                        issueCount={issueCount}
-                        hasCritical={hasCritical}
-                        isActive={isActive}
-                        isExpanded={isExpanded}
-                        showItems={showItems}
-                        Icon={Icon}
-                        status={status}
-                        itemCount={itemCount}
-                        onToggle={() => { if (showItems) toggleItems(index); else jumpTo(index) }}
-                        onAddItem={showItems && section.kind !== "basic" ? () => addItem(section, index) : undefined}
-                        onDuplicate={() => duplicateSection(index)}
-                        onDelete={() => {
-                          const deleted = sections[index]
-                          setPendingDelete({
-                            title: `"${deleted.title}"`,
-                            onConfirm: () => {
-                              deleteSection(index)
-                              toast(`已删除"${deleted.title}"`, {
-                                action: { label: "撤销", onClick: () => {
-                                  const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
-                                  if (!r) return
-                                  const next = [...r.sections]
-                                  next.splice(Math.min(index, next.length), 0, deleted)
-                                  useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
-                                }},
-                                duration: 5000,
-                              })
-                            },
-                          })
-                        }}
-                      >
-                        {showItems && (
-                          <div className={cn(
-                            "overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                            isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0",
-                          )}>
-                            {section.kind === "basic" ? (
-                              <div className="ml-8 mt-0.5 mb-0.5 border-l border-border/10 pl-2.5 space-y-0.5">
-                                {(Object.entries((section as { fields: Record<string, unknown> }).fields) as [string, unknown][]).filter(([k, v]) => v && typeof v === "string" && k !== "summary").map(([key, val]) => (
-                                  <div key={key} className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/60 rounded-sm">
-                                    <span className="text-[10px] text-muted-foreground/35 w-8 shrink-0">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
-                                    <span className="truncate">{val as string}</span>
-                                  </div>
-                                ))}
+                return (
+                  <li key={`${section.kind}-${index}`} role="option" aria-selected={isActive}>
+                    <SectionRow
+                      index={index}
+                      completion={completion}
+                      hint={hint}
+                      issueCount={issueCount}
+                      hasCritical={hasCritical}
+                      isActive={isActive}
+                      Icon={Icon}
+                      status={status}
+                      itemCount={itemCount}
+                      onJump={() => jumpTo(index)}
+                      onAddItem={section.kind !== "basic" && hasItems(section) ? () => addItem(section, index) : undefined}
+                      onDuplicate={() => duplicateSection(index)}
+                      onDelete={() => {
+                        const deleted = sections[index]
+                        setPendingDelete({
+                          title: `"${deleted.title}"`,
+                          onConfirm: () => {
+                            deleteSection(index)
+                            toast(`已删除"${deleted.title}"`, {
+                              action: { label: "撤销", onClick: () => {
+                                const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
+                                if (!r) return
+                                const next = [...r.sections]
+                                next.splice(Math.min(index, next.length), 0, deleted)
+                                useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
+                              }},
+                              duration: 5000,
+                            })
+                          },
+                        })
+                      }}
+                    >
+                      {hasItems(section) && (
+                        section.kind === "basic" ? (
+                          <div className="ml-8 mt-1 mb-0.5 border-l border-border/10 pl-2.5 space-y-0.5">
+                            {(Object.entries((section as { fields: Record<string, unknown> }).fields) as [string, unknown][]).filter(([k, v]) => v && typeof v === "string" && k !== "summary").map(([key, val]) => (
+                              <div key={key} className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/60 rounded-sm">
+                                <span className="text-[10px] text-muted-foreground/35 w-8 shrink-0">{({ name: "姓名", title: "职位", email: "邮箱", phone: "电话", location: "地点" } as Record<string, string>)[key] || key}</span>
+                                <span className="truncate">{val as string}</span>
                               </div>
-                            ) : (
-                              <ul className="ml-8 mt-0.5 mb-0.5 border-l border-border/10 pl-2.5">
-                                {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
-                                  const { label, sublabel } = getItemLabel(section.kind, item)
-                                  const ItemIcon = ITEM_ICON[section.kind] ?? FileText
-                                  const meta = getItemMeta(section.kind, item)
-                                  return (
-                                    <li key={itemIdx}>
-                                      <ItemRow
-                                        sectionIndex={index}
-                                        itemIndex={itemIdx}
-                                        label={label}
-                                        sublabel={sublabel}
-                                        meta={meta}
-                                        Icon={ItemIcon}
-                                        onClick={() => jumpToItem(index, itemIdx)}
-                                        onDelete={() => {
-                                          setPendingDelete({
-                                            title: "此条目",
-                                            onConfirm: () => {
-                                              const sec = sections[index]
-                                              if (!('items' in sec)) return
-                                              const item = sec.items[itemIdx]
-                                              deleteItem(index, itemIdx)
-                                              toast("已删除", {
-                                                action: { label: "撤销", onClick: () => {
-                                                  const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
-                                                  if (!r) return
-                                                  const s = r.sections[index]
-                                                  if (!('items' in s)) return
-                                                  const items = [...s.items]
-                                                  items.splice(itemIdx, 0, item)
-                                                  const next = [...r.sections]
-                                                  next[index] = { ...s, items } as ResumeSection
-                                                  useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
-                                                }},
-                                                duration: 5000,
-                                              })
-                                            },
-                                          })
-                                        }}
-                                      />
-                                    </li>
-                                  )
-                                })}
-                              </ul>
-                            )}
+                            ))}
                           </div>
-                        )}
-                      </SectionRow>
-                    </li>
-                  )
-                })}
-              </ul>
-            </>
+                        ) : (
+                          <ul className="ml-8 mt-1 mb-0.5 border-l border-border/10 pl-2.5">
+                            {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
+                              const { label, sublabel } = getItemLabel(section.kind, item)
+                              const ItemIcon = ITEM_ICON[section.kind] ?? FileText
+                              const meta = getItemMeta(section.kind, item)
+                              return (
+                                <li key={itemIdx}>
+                                  <ItemRow
+                                    sectionIndex={index}
+                                    itemIndex={itemIdx}
+                                    label={label}
+                                    sublabel={sublabel}
+                                    meta={meta}
+                                    Icon={ItemIcon}
+                                    onClick={() => jumpToItem(index, itemIdx)}
+                                    onDelete={() => {
+                                      setPendingDelete({
+                                        title: "此条目",
+                                        onConfirm: () => {
+                                          const sec = sections[index]
+                                          if (!('items' in sec)) return
+                                          const item = sec.items[itemIdx]
+                                          deleteItem(index, itemIdx)
+                                          toast("已删除", {
+                                            action: { label: "撤销", onClick: () => {
+                                              const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
+                                              if (!r) return
+                                              const s = r.sections[index]
+                                              if (!('items' in s)) return
+                                              const items = [...s.items]
+                                              items.splice(itemIdx, 0, item)
+                                              const next = [...r.sections]
+                                              next[index] = { ...s, items } as ResumeSection
+                                              useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
+                                            }},
+                                            duration: 5000,
+                                          })
+                                        },
+                                      })
+                                    }}
+                                  />
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        )
+                      )}
+                    </SectionRow>
+                  </li>
+                )
+              })}
+            </ul>
           )}
         </div>
       </ScrollArea>
