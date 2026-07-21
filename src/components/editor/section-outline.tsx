@@ -691,8 +691,8 @@ export function SectionOutline() {
                       {/* 子条目列表 */}
                       {showItems && (
                         <div className={cn(
-                          "overflow-hidden transition-all duration-200 ease-out",
-                          isExpanded ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0",
+                          "overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                          isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0",
                         )}>
                           <ul className="ml-7 space-y-0.5 mt-0.5 mb-0.5 border-l-2 border-border/25 pl-2">
                             {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
