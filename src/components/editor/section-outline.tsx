@@ -97,6 +97,10 @@ function hasItems(section: unknown): boolean {
   )
 }
 
+function confirmThenDelete(msg: string, fn: () => void) {
+  if (window.confirm(msg)) fn()
+}
+
 function scrollTo(el: Element | null) {
   if (!(el instanceof HTMLElement)) return
   el.scrollIntoView({ behavior: "instant", block: "start" })
@@ -330,7 +334,7 @@ function SectionDraggableRow({
           )}
 
           {/* hover 操作区 */}
-          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
+          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none" style={{ transitionDelay: '200ms' }}>
             {showItems && (
               <button
                 onClick={(e) => { e.stopPropagation(); onAddItem?.() }}
@@ -686,7 +690,7 @@ export function SectionOutline() {
                       itemCount={itemCount}
                       onAddItem={showItems ? () => addItem(section, index) : undefined}
                       onDuplicate={() => duplicateSection(index)}
-                      onDelete={() => deleteSection(index)}
+                      onDelete={() => confirmThenDelete(`确定删除"${section.title}"？`, () => deleteSection(index))}
                     >
                       {/* 子条目列表 */}
                       {showItems && (
@@ -718,7 +722,7 @@ export function SectionOutline() {
                                     meta={meta}
                                     Icon={ItemIcon}
                                     onClick={() => jumpToItem(index, itemIdx)}
-                                    onDelete={() => deleteItem(index, itemIdx)}
+                                    onDelete={() => confirmThenDelete(`确定删除此条目？`, () => deleteItem(index, itemIdx))}
                                   />
                                 </li>
                               )
@@ -734,40 +738,38 @@ export function SectionOutline() {
             </>
           )}
 
-          {/* AI 教练入口 */}
-          {sectionIndices.length > 0 && (
-            <>
-              <div className="mx-3.5 my-3 h-px bg-border/30" />
-              <div className="mx-2 px-3 py-2.5 rounded-lg bg-gradient-to-br from-accent/6 to-transparent border border-accent/12">
-                <div className="flex items-start gap-2">
-                  <div className="size-6 rounded-md bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles className="size-3.5 text-accent" />
-                  </div>
-                  <div className="text-xs text-foreground/70 leading-relaxed">
-                    <span className="font-semibold text-foreground/85">AI 教练</span>
-                    <br />
-                    可对整份简历进行深度分析、针对性改写与优化建议。
-                    {lastAuditedAt && (
-                      <span className="block text-[10px] text-muted-foreground/40 mt-0.5">
-                        {timeAgo}体检
-                      </span>
-                    )}
-                    <button
-                      onClick={(e) => { e.stopPropagation(); runAuditHandler() }}
-                      className="mt-1.5 text-[10px] text-accent/60 hover:text-accent transition-colors"
-                    >
-                      立即体检
-                    </button>
-                    <span className="block mt-1 text-accent/80 font-medium">⌘. 打开</span>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          <div className="h-3" />
         </div>
       </ScrollArea>
+
+      {/* AI 教练入口 - 固定在底部 */}
+      {sectionIndices.length > 0 && (
+        <div className="shrink-0 px-3 pb-3 pt-1">
+          <div className="rounded-lg bg-gradient-to-br from-accent/6 to-transparent border border-accent/12 px-3 py-2.5">
+            <div className="flex items-start gap-2">
+              <div className="size-6 rounded-md bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
+                <Sparkles className="size-3.5 text-accent" />
+              </div>
+              <div className="text-xs text-foreground/70 leading-relaxed">
+                <span className="font-semibold text-foreground/85">AI 教练</span>
+                <br />
+                可对整份简历进行深度分析、针对性改写与优化建议。
+                {lastAuditedAt && (
+                  <span className="block text-[10px] text-muted-foreground/40 mt-0.5">
+                    {timeAgo}体检
+                  </span>
+                )}
+                <button
+                  onClick={(e) => { e.stopPropagation(); runAuditHandler() }}
+                  className="mt-1.5 text-[10px] text-accent/60 hover:text-accent transition-colors"
+                >
+                  立即体检
+                </button>
+                <span className="block mt-1 text-accent/80 font-medium">⌘. 打开</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       
     </div>
   )
@@ -777,7 +779,8 @@ export function SectionOutline() {
 
 function BasicInfoCard({ sections, resume }: { sections: readonly ResumeSection[]; resume: Resume | null }) {
   const basic = sections.find((s) => s.kind === "basic")
-  const [collapsed, setCollapsed] = useState(false)
+  const filledCount = [fields.email, fields.phone, fields.location].filter(Boolean).length
+  const [collapsed, setCollapsed] = useState(filledCount < 2)
   if (!basic || basic.kind !== "basic") return null
   const { fields } = basic
   const hasAny = fields.name || fields.title || fields.email || fields.phone || fields.location
