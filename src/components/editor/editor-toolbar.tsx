@@ -10,10 +10,11 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { AIToolbarMenu } from "@/components/editor/ai-toolbar-menu"
 import { LayoutPanel } from "@/components/editor/LayoutPanel"
+import { ThemePanel } from "@/components/editor/ThemePanel"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useResumeHistoryStore } from "@/store/resume-history-store"
 import { useResumeStore } from "@/store/resume-store"
-import { RotateCcw, Eye, Download, PencilLine, Layout } from "lucide-react"
+import { RotateCcw, Eye, Download, PencilLine, Layout, Palette } from "lucide-react"
 import { SHORTCUTS, shortcutText } from "@/lib/shortcuts"
 import type { Resume } from "@/types/resume"
 
@@ -130,6 +131,13 @@ export function EditorToolbar({
         <PopoverTrigger render={<Button variant="ghost" size="sm" className="text-xs"><Layout className="size-3.5" />布局</Button>} />
         <PopoverContent align="end" className="w-72">
           <LayoutPanel resume={currentResume} />
+        </PopoverContent>
+      </Popover>
+
+      <Popover>
+        <PopoverTrigger render={<Button variant="ghost" size="sm" className="text-xs"><Palette className="size-3.5" />主题</Button>} />
+        <PopoverContent align="end" className="w-72">
+          <ThemePanel resume={currentResume} />
         </PopoverContent>
       </Popover>
 
