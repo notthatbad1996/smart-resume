@@ -2,7 +2,7 @@ import { useState, useRef } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { useResumeStore } from "@/store/resume-store"
 import { cn } from "@/lib/utils"
-import { Check, Circle, GripVertical, Plus, Copy, Trash2, type LucideIcon } from "lucide-react"
+import { Check, GripVertical, Plus, Copy, Trash2, type LucideIcon } from "lucide-react"
 import { ProgressBar } from "./progress-bar"
 import { SECTION_DND } from "./utils"
 import type { ResumeSection } from "@/types/resume"
@@ -16,7 +16,6 @@ export function SectionRow({
   hasCritical,
   isActive,
   Icon,
-  status,
   itemCount,
   onAddItem,
   onDuplicate,
@@ -32,7 +31,6 @@ export function SectionRow({
   hasCritical: boolean
   isActive: boolean
   Icon: LucideIcon
-  status: "done" | "empty" | "progress"
   itemCount?: string
   onAddItem?: () => void
   onDuplicate?: () => void
@@ -98,10 +96,6 @@ export function SectionRow({
         <span className="flex items-center justify-center size-6 shrink-0 cursor-grab active:cursor-grabbing text-border/40 hover:text-muted-foreground/60 rounded transition-colors">
           <GripVertical className="size-3" />
         </span>
-
-        <div className={cn("size-3 shrink-0 rounded-full", status === "done" && "text-sage", status === "empty" && "text-muted-foreground/20", status === "progress" && "text-accent")}>
-          {status === "done" ? <Check className="size-3" strokeWidth={2.5} /> : <Circle className={cn("size-3", status === "progress" && "fill-current/60")} />}
-        </div>
 
         <Icon className={cn("size-3.5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/35")} />
 

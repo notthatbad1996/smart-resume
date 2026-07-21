@@ -50,7 +50,6 @@ export function SectionOutline() {
                 const hasCritical = auditIssues.some((iss) => iss.sectionId === sections[index]?.id && iss.type === "critical")
                 const Icon = SECTION_KIND_ICON[section.kind] ?? FileText
                 const isActive = activeIndex === index
-                const status = completion >= 100 ? "done" : completion === 0 ? "empty" : "progress"
                 const itemCount = section.kind === "basic"
                   ? `${Object.values((section as { fields: Record<string, unknown> }).fields).filter(Boolean).length} 项`
                   : `${(section as { items: unknown[] }).items?.length ?? 0}段`
@@ -66,7 +65,6 @@ export function SectionOutline() {
                       hasCritical={hasCritical}
                       isActive={isActive}
                       Icon={Icon}
-                      status={status}
                       itemCount={itemCount}
                       onJump={() => jumpTo(index)}
                       onAddItem={section.kind !== "basic" && hasItems(section) ? () => addItem(section, index) : undefined}
