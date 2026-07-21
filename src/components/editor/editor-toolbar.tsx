@@ -35,14 +35,6 @@ export function EditorToolbar({
   onGenerateVersion,
   onCoach,
   onSettings,
-  auditIssueCount,
-  onRunAudit,
-  onPreview,
-  onExportPDF,
-  onJDMatch,
-  onGenerateVersion,
-  onCoach,
-  onSettings,
 }: EditorToolbarProps) {
   const canUndo = useResumeHistoryStore((s) => s.undoStack.length > 0)
   const canRedo = useResumeHistoryStore((s) => s.redoStack.length > 0)
