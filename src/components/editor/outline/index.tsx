@@ -1,6 +1,8 @@
 import { useAIAuditStore } from "@/store/ai-audit-store"
+import { useResumeStore } from "@/store/resume-store"
 import { getSectionCompletion, getSectionHint } from "@/lib/resume-scoring"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { toast } from "sonner"
 import { SectionRow } from "./section-row"
 import { ItemRow } from "./item-row"
 import { AICoachCard } from "./ai-coach-card"
@@ -8,6 +10,7 @@ import { useOutlineState } from "./use-outline-state"
 import { SECTION_KIND_ICON, ITEM_ICON, getItemLabel, getItemMeta, hasItems } from "./utils"
 import { cn } from "@/lib/utils"
 import { FileText } from "lucide-react"
+import type { ResumeSection } from "@/types/resume"
 
 export function SectionOutline() {
   const {
@@ -74,7 +77,21 @@ export function SectionOutline() {
                         onToggle={() => { if (showItems) toggleItems(index); else jumpTo(index) }}
                         onAddItem={showItems && section.kind !== "basic" ? () => addItem(section, index) : undefined}
                         onDuplicate={() => duplicateSection(index)}
-                        onDelete={() => { if (window.confirm(`确定删除"${section.title}"？`)) deleteSection(index) }}
+                        onDelete={() => {
+                          const deleted = sections[index]
+                          const deletedTitle = deleted.title
+                          deleteSection(index)
+                          toast(`已删除"${deletedTitle}"`, {
+                            action: { label: "撤销", onClick: () => {
+                              const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
+                              if (!r) return
+                              const next = [...r.sections]
+                              next.splice(Math.min(index, next.length), 0, deleted)
+                              useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
+                            }},
+                            duration: 5000,
+                          })
+                        }}
                       >
                         {showItems && (
                           <div className={cn(
@@ -106,7 +123,26 @@ export function SectionOutline() {
                                         meta={meta}
                                         Icon={ItemIcon}
                                         onClick={() => jumpToItem(index, itemIdx)}
-                                        onDelete={() => { if (window.confirm("确定删除此条目？")) deleteItem(index, itemIdx) }}
+                                        onDelete={() => {
+                                        const section = sections[index]
+                                        if (!('items' in section)) return
+                                        const item = section.items[itemIdx]
+                                        deleteItem(index, itemIdx)
+                                        toast("已删除", {
+                                          action: { label: "撤销", onClick: () => {
+                                            const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
+                                            if (!r) return
+                                            const sec = r.sections[index]
+                                            if (!('items' in sec)) return
+                                            const items = [...sec.items]
+                                            items.splice(itemIdx, 0, item)
+                                            const next = [...r.sections]
+                                            next[index] = { ...sec, items } as ResumeSection
+                                            useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
+                                          }},
+                                          duration: 5000,
+                                        })
+                                      }}
                                       />
                                     </li>
                                   )
