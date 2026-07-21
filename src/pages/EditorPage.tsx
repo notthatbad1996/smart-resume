@@ -29,6 +29,7 @@ import {
 import { customVersion, jdAnalysis } from "@/ai/prompts"
 import { ResumeSchema } from "@/types/resume"
 import { createBlankResume } from "@/data/factories"
+import { PRESETS, getDefaultPlacement } from "@/components/template/presets"
 import { toast } from "sonner"
 import { importResumeFromFile } from "@/lib/import-export"
 import { SectionOutlineFAB } from "@/components/editor/section-outline-fab"
@@ -158,10 +159,21 @@ export function EditorPage() {
         currentResume={currentResume}
         templateId={currentResume.meta.templateId}
         onTemplateChange={(id) => {
+          const preset = PRESETS[id]
+          if (!preset) return
           setTemplateId(id)
           editResume({
             ...currentResume,
-            meta: { ...currentResume.meta, templateId: id },
+            meta: {
+              ...currentResume.meta,
+              templateId: id,
+              skeleton: preset.skeleton,
+              layout: {
+                ...preset.layout,
+                placement: getDefaultPlacement(currentResume.sections, preset.skeleton),
+              },
+              theme: undefined,
+            },
           })
         }}
         auditIssueCount={auditIssueCount}
@@ -198,10 +210,21 @@ export function EditorPage() {
         onOpenChange={setPreviewSheetOpen}
         resume={currentResume}
         onTemplateChange={(id) => {
+          const preset = PRESETS[id]
+          if (!preset) return
           setTemplateId(id)
           editResume({
             ...currentResume,
-            meta: { ...currentResume.meta, templateId: id },
+            meta: {
+              ...currentResume.meta,
+              templateId: id,
+              skeleton: preset.skeleton,
+              layout: {
+                ...preset.layout,
+                placement: getDefaultPlacement(currentResume.sections, preset.skeleton),
+              },
+              theme: undefined,
+            },
           })
         }}
       />

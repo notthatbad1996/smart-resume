@@ -36,6 +36,6 @@ export function createBlankResume(name = "新简历"): Resume {
       createBlankSection("education"),
       createBlankSection("skill"),
     ],
-    meta: { templateId: "classic", createdAt: now, updatedAt: now },
+    meta: { templateId: "classic", skeleton: "1col", createdAt: now, updatedAt: now },
   }
 }
