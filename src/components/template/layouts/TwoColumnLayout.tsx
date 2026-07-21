@@ -1,7 +1,22 @@
-import type { Resume } from "@/types/resume"
+import type { Resume, ResumeSection } from "@/types/resume"
 import type { LayoutConfig, ThemeConfig } from "../types"
-import { SectionView } from "../shared-views"
+import { SectionView, BasicView } from "../shared-views"
 import { sectionThemeFromConfig } from "../theme-adapter"
+
+const SIDEBAR_BASIC_FONTS = { name: 20, title: 14, body: 12 }
+
+const MAIN_BASIC_FONTS = { name: 24, title: 18, body: 12 }
+
+function renderSection(
+  section: ResumeSection,
+  sectionTheme: ReturnType<typeof sectionThemeFromConfig>,
+  isSidebar: boolean,
+) {
+  if (section.kind === "basic") {
+    return <BasicView section={section} theme={sectionTheme} fonts={isSidebar ? SIDEBAR_BASIC_FONTS : MAIN_BASIC_FONTS} />
+  }
+  return <SectionView section={section} theme={sectionTheme} />
+}
 
 interface Props {
   resume: Resume
@@ -38,7 +53,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {leftPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return <SectionView key={p.sectionId} section={section} theme={sidebarTheme} />
+          return renderSection(section, sidebarTheme, true)
         })}
       </aside>
       <main className="p-6 space-y-6"
@@ -50,7 +65,7 @@ export function TwoColumnLayout({ resume, layout, theme }: Props) {
         {rightPlacements.map((p) => {
           const section = sectionMap.get(p.sectionId)
           if (!section) return null
-          return <SectionView key={p.sectionId} section={section} theme={sectionThemeFromConfig(theme)} />
+          return renderSection(section, sectionThemeFromConfig(theme), false)
         })}
       </main>
     </div>

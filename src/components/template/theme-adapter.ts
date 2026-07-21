@@ -2,18 +2,20 @@ import type { ThemeConfig } from "./types"
 import type { TemplateTheme } from "./shared-views"
 
 export function sectionThemeFromConfig(theme: ThemeConfig): TemplateTheme {
+  const body = theme.fontSize.body ?? 12
+  const sectionTitle = theme.fontSize.sectionTitle ?? 14
   return {
-    sectionTitle: "text-base font-bold border-l-4 pl-2 mb-3",
-    itemCompany: "font-semibold",
-    itemRole: "text-xs",
-    itemDate: "text-xs mb-1",
-    itemBulletList: "list-disc list-inside text-xs space-y-0.5",
+    sectionTitle: `font-bold border-l-4 pl-2 mb-3 text-[${sectionTitle}px]`,
+    itemCompany: `font-semibold text-[${body}px]`,
+    itemRole: `text-[${body - 1}px]`,
+    itemDate: `text-[${body - 1}px] mb-1`,
+    itemBulletList: `list-disc list-inside text-[${body}px] space-y-0.5`,
     itemBulletItem: "",
-    itemDescription: "text-xs mt-1 leading-relaxed",
-    itemLink: "text-[10px] mt-1 font-mono break-all",
-    skillCategory: "font-semibold",
-    skillItems: "",
-    customContent: "text-xs whitespace-pre-wrap leading-relaxed mb-3 last:mb-0",
+    itemDescription: `text-[${body}px] mt-1 leading-relaxed`,
+    itemLink: `text-[${body - 2}px] mt-1 font-mono break-all`,
+    skillCategory: `font-semibold text-[${body}px]`,
+    skillItems: `text-[${body}px]`,
+    customContent: `text-[${body}px] whitespace-pre-wrap leading-relaxed mb-3 last:mb-0`,
     bulletStyle: "disc",
   }
 }

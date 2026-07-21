@@ -1,4 +1,4 @@
-import type { Education, Experience, Project, ResumeSection, Skill } from "@/types/resume"
+import type { BasicInfo, Education, Experience, Project, ResumeSection, Skill } from "@/types/resume"
 
 type CustomSection = Extract<ResumeSection, { kind: "custom" }>
 
@@ -154,6 +154,48 @@ export function CustomView({
 }
 
 /** 根据 section.kind 分发到对应渲染器 */
+export function BasicView({
+  section,
+  theme,
+  fonts,
+}: {
+  section: { kind: "basic"; title: string; fields: BasicInfo }
+  theme: TemplateTheme
+  fonts?: { name: number; title: number; body: number }
+}) {
+  return (
+    <div>
+      {section.fields.name && (
+        <h1 className="font-bold mb-1" style={{ fontSize: fonts?.name ?? 20, lineHeight: 1.3 }}>
+          {section.fields.name}
+        </h1>
+      )}
+      {section.fields.title && (
+        <p className="mb-3 opacity-80" style={{ fontSize: fonts?.title ?? 14 }}>
+          {section.fields.title}
+        </p>
+      )}
+      <div className="space-y-1 opacity-70" style={{ fontSize: fonts?.body ?? 12 }}>
+        {section.fields.email && <p>{section.fields.email}</p>}
+        {section.fields.phone && <p>{section.fields.phone}</p>}
+        {section.fields.location && <p>{section.fields.location}</p>}
+      </div>
+      {section.fields.summary && (
+        <p className="mt-3 leading-relaxed opacity-80" style={{ fontSize: fonts?.body ?? 12 }}>
+          {section.fields.summary}
+        </p>
+      )}
+      {section.fields.links.length > 0 && (
+        <div className="mt-3 space-y-1 opacity-70" style={{ fontSize: fonts?.body ?? 12 }}>
+          {section.fields.links.map((l, i) => (
+            <p key={i}>{l.label}: {l.url}</p>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function SectionView({ section, theme }: { section: ResumeSection; theme: TemplateTheme }) {
   switch (section.kind) {
     case "basic": return null

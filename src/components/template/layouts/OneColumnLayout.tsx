@@ -1,6 +1,6 @@
 import type { Resume } from "@/types/resume"
 import type { LayoutConfig, ThemeConfig } from "../types"
-import { SectionView } from "../shared-views"
+import { SectionView, BasicView } from "../shared-views"
 import { sectionThemeFromConfig } from "../theme-adapter"
 
 interface Props {
@@ -22,6 +22,9 @@ export function OneColumnLayout({ resume, layout, theme }: Props) {
       {ordered.map((p) => {
         const section = sectionMap.get(p.sectionId)
         if (!section) return null
+        if (section.kind === "basic") {
+          return <BasicView key={p.sectionId} section={section} theme={sectionThemeFromConfig(theme)} fonts={theme.fontSize} />
+        }
         return <SectionView key={p.sectionId} section={section} theme={sectionThemeFromConfig(theme)} />
       })}
     </div>
