@@ -172,6 +172,7 @@ function SectionDraggableRow({
   children: React.ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [dropIndicator, setDropIndicator] = useState<"top" | "bottom" | null>(null)
   const editResume = useResumeStore((s) => s.editResume)
   const resume = useResumeStore((s) =>
     s.resumes.find((r) => r.id === s.currentId),
@@ -195,9 +196,10 @@ function SectionDraggableRow({
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
     }),
+    end: () => setDropIndicator(null),
   })
 
-  const [, drop] = useDrop({
+  const [{ isOver }, drop] = useDrop({
     accept: SECTION_DND,
     hover: (dragged: { index: number; type: string }, monitor) => {
       if (!ref.current) return
@@ -207,11 +209,21 @@ function SectionDraggableRow({
       const client = monitor.getClientOffset()
       if (!client) return
       const hoverY = client.y - rect.top
-      if (dragged.index < index && hoverY < midY) return
-      if (dragged.index > index && hoverY > midY) return
+      if (dragged.index < index && hoverY < midY) {
+        setDropIndicator(null)
+        return
+      }
+      if (dragged.index > index && hoverY > midY) {
+        setDropIndicator(null)
+        return
+      }
+      setDropIndicator(hoverY < midY ? "top" : "bottom")
       moveSection(dragged.index, index)
       dragged.index = index
     },
+    collect: (monitor) => ({
+      isOver: monitor.isOver(),
+    }),
   })
 
   drag(drop(ref))
@@ -220,10 +232,17 @@ function SectionDraggableRow({
     <div
       ref={ref}
       className={cn(
-        "rounded-md transition-all",
+        "relative rounded-md transition-all",
         isDragging && "opacity-40",
       )}
     >
+      {/* 拖拽指示线 */}
+      {dropIndicator === "top" && (
+        <div className="absolute -top-0.5 left-6 right-2 h-0.5 bg-accent/70 rounded-full z-10" />
+      )}
+      {dropIndicator === "bottom" && (
+        <div className="absolute -bottom-0.5 left-6 right-2 h-0.5 bg-accent/70 rounded-full z-10" />
+      )}
       {/* 板块标题行 */}
       <div className="flex items-center gap-0.5">
         <span
