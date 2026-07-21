@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useAIAuditStore } from "@/store/ai-audit-store"
 import { useResumeStore } from "@/store/resume-store"
 import { getSectionCompletion, getSectionHint } from "@/lib/resume-scoring"
@@ -9,8 +10,19 @@ import { AICoachCard } from "./ai-coach-card"
 import { useOutlineState } from "./use-outline-state"
 import { SECTION_KIND_ICON, ITEM_ICON, getItemLabel, getItemMeta, hasItems } from "./utils"
 import { cn } from "@/lib/utils"
-import { FileText } from "lucide-react"
+import { FileText, AlertTriangle } from "lucide-react"
 import type { ResumeSection } from "@/types/resume"
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog"
 
 export function SectionOutline() {
   const {
@@ -20,6 +32,7 @@ export function SectionOutline() {
   } = useOutlineState()
 
   const auditIssues = useAIAuditStore((s) => s.issues)
+  const [pendingDelete, setPendingDelete] = useState<{ title: string; onConfirm: () => void } | null>(null)
 
   if (!resume) return null
 
@@ -79,17 +92,21 @@ export function SectionOutline() {
                         onDuplicate={() => duplicateSection(index)}
                         onDelete={() => {
                           const deleted = sections[index]
-                          const deletedTitle = deleted.title
-                          deleteSection(index)
-                          toast(`已删除"${deletedTitle}"`, {
-                            action: { label: "撤销", onClick: () => {
-                              const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
-                              if (!r) return
-                              const next = [...r.sections]
-                              next.splice(Math.min(index, next.length), 0, deleted)
-                              useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
-                            }},
-                            duration: 5000,
+                          setPendingDelete({
+                            title: `"${deleted.title}"`,
+                            onConfirm: () => {
+                              deleteSection(index)
+                              toast(`已删除"${deleted.title}"`, {
+                                action: { label: "撤销", onClick: () => {
+                                  const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
+                                  if (!r) return
+                                  const next = [...r.sections]
+                                  next.splice(Math.min(index, next.length), 0, deleted)
+                                  useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
+                                }},
+                                duration: 5000,
+                              })
+                            },
                           })
                         }}
                       >
@@ -124,25 +141,30 @@ export function SectionOutline() {
                                         Icon={ItemIcon}
                                         onClick={() => jumpToItem(index, itemIdx)}
                                         onDelete={() => {
-                                        const section = sections[index]
-                                        if (!('items' in section)) return
-                                        const item = section.items[itemIdx]
-                                        deleteItem(index, itemIdx)
-                                        toast("已删除", {
-                                          action: { label: "撤销", onClick: () => {
-                                            const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
-                                            if (!r) return
-                                            const sec = r.sections[index]
-                                            if (!('items' in sec)) return
-                                            const items = [...sec.items]
-                                            items.splice(itemIdx, 0, item)
-                                            const next = [...r.sections]
-                                            next[index] = { ...sec, items } as ResumeSection
-                                            useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
-                                          }},
-                                          duration: 5000,
-                                        })
-                                      }}
+                                          setPendingDelete({
+                                            title: "此条目",
+                                            onConfirm: () => {
+                                              const sec = sections[index]
+                                              if (!('items' in sec)) return
+                                              const item = sec.items[itemIdx]
+                                              deleteItem(index, itemIdx)
+                                              toast("已删除", {
+                                                action: { label: "撤销", onClick: () => {
+                                                  const r = useResumeStore.getState().resumes.find((x) => x.id === useResumeStore.getState().currentId)
+                                                  if (!r) return
+                                                  const s = r.sections[index]
+                                                  if (!('items' in s)) return
+                                                  const items = [...s.items]
+                                                  items.splice(itemIdx, 0, item)
+                                                  const next = [...r.sections]
+                                                  next[index] = { ...s, items } as ResumeSection
+                                                  useResumeStore.getState().editResume({...r, sections: next, meta: {...r.meta, updatedAt: new Date().toISOString()}})
+                                                }},
+                                                duration: 5000,
+                                              })
+                                            },
+                                          })
+                                        }}
                                       />
                                     </li>
                                   )
@@ -164,6 +186,24 @@ export function SectionOutline() {
       <div className="shrink-0 px-3 pb-3 pt-1.5">
         <AICoachCard resume={resume} />
       </div>
+
+      <AlertDialog open={!!pendingDelete} onOpenChange={(open) => { if (!open) setPendingDelete(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogMedia>
+              <AlertTriangle className="size-5 text-destructive" />
+            </AlertDialogMedia>
+            <AlertDialogTitle>确认删除</AlertDialogTitle>
+            <AlertDialogDescription>
+              确定删除{pendingDelete?.title}吗？此操作可通过撤销恢复。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setPendingDelete(null)}>取消</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => { pendingDelete?.onConfirm(); setPendingDelete(null) }}>删除</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
