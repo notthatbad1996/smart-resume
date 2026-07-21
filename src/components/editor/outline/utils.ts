@@ -35,8 +35,7 @@ export function getItemLabel(sectionKind: string, item: Record<string, unknown>)
   if (sectionKind === "project") return { label: (item.name as string) || "未命名项目" }
   if (sectionKind === "skill") {
     const cat = (item.category as string) || ""
-    const skillCount = ((item.items as string[]) || []).filter(Boolean).length
-    return { label: cat || "未命名分类", sublabel: skillCount > 0 ? `${skillCount} 项` : undefined }
+    return { label: cat || "未命名分类" }
   }
   return { label: "" }
 }

@@ -38,7 +38,7 @@ export function SectionOutline() {
 
   return (
     <div className="h-full flex flex-col select-none text-xs bg-background">
-      <ScrollArea className="flex-1">
+      <ScrollArea className="flex-1 min-h-0">
         <div className="py-2">
           {sectionIndices.length > 0 && (
             <ul className="space-y-4 px-3" role="listbox" aria-label="板块列表">
