@@ -123,19 +123,13 @@ function createBlankItem(kind: string): Record<string, unknown> {
 
 function SectionProgressBar({ completion }: { completion: number }) {
   const color =
-    completion < 20 ? "bg-red-400/60" :
-    completion < 60 ? "bg-amber-400/60" :
-    "bg-emerald-400/60"
-  const gradient =
-    completion < 20
-      ? "from-red-400/60 to-red-400/30"
-      : completion < 60
-        ? "from-amber-400/60 to-amber-400/30"
-        : "from-emerald-400/60 to-emerald-400/30"
+    completion < 20 ? "bg-red-400/50" :
+    completion < 60 ? "bg-amber-400/50" :
+    "bg-emerald-400/50"
   return (
-    <div className="absolute bottom-0 left-2 right-2 h-[3px] bg-border/5 rounded-full overflow-hidden">
+    <div className="absolute bottom-0 left-2 right-2 h-0.5 bg-border/5 rounded-full overflow-hidden">
       <div
-        className={`h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r ${gradient}`}
+        className={`h-full rounded-full transition-all duration-500 ${color}`}
         style={{ width: `${completion}%` }}
       />
     </div>
@@ -259,10 +253,10 @@ function SectionDraggableRow({
         <button
           onClick={onToggle}
           className={cn(
-            "relative overflow-hidden w-full flex items-center gap-1.5 px-2 py-2.5 rounded-lg text-left text-sm transition-all duration-150 group",
+            "relative overflow-hidden w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left text-sm transition-all duration-150 group",
             isActive
-              ? "bg-accent/10 shadow-sm border border-accent/15"
-              : "hover:bg-secondary/60 hover:shadow-sm border border-transparent",
+              ? "bg-accent/8"
+              : "hover:bg-secondary/50",
             hasCritical && "bg-destructive/5 border-destructive/10 hover:bg-destructive/10",
           )}
           title={hint}
@@ -315,16 +309,13 @@ function SectionDraggableRow({
           </span>
 
           {itemCount !== undefined && (
-            <span className="text-[10px] font-medium text-muted-foreground/40 shrink-0 mr-0.5 bg-secondary/40 px-1.5 py-0.5 rounded-full">
+            <span className="text-[10px] text-muted-foreground/40 shrink-0 mr-0.5">
               {itemCount}
             </span>
           )}
 
           {completion >= 100 ? (
-            <span className="flex items-center gap-1 shrink-0 text-success/70 text-[10px] font-medium">
-              <Check className="size-3" strokeWidth={2.5} />
-              完
-            </span>
+            <Check className="size-3 text-success/60 shrink-0" strokeWidth={2.5} />
           ) : (
             <span
               className={cn(
@@ -348,29 +339,29 @@ function SectionDraggableRow({
           )}
 
           {/* hover 操作区 */}
-          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none bg-background/80 backdrop-blur-sm rounded-md px-0.5 py-0.5 border border-border/10 shadow-sm" style={{ transitionDelay: '200ms' }}>
+          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-all duration-200" style={{ transitionDelay: '200ms' }}>
             {showItems && (
               <button
                 onClick={(e) => { e.stopPropagation(); onAddItem?.() }}
-                className="pointer-events-auto size-6 rounded-md hover:bg-accent/15 flex items-center justify-center text-muted-foreground/40 hover:text-accent transition-all duration-150"
+                className="size-5 rounded hover:bg-accent/15 flex items-center justify-center text-muted-foreground/40 hover:text-accent"
                 title="添加条目"
               >
-                <Plus className="size-3.5" />
+                <Plus className="size-3" />
               </button>
             )}
             <button
               onClick={(e) => { e.stopPropagation(); onDuplicate?.() }}
-              className="pointer-events-auto size-6 rounded-md hover:bg-accent/15 flex items-center justify-center text-muted-foreground/40 hover:text-accent transition-all duration-150"
+              className="size-5 rounded hover:bg-accent/15 flex items-center justify-center text-muted-foreground/40 hover:text-accent"
               title="复制板块"
             >
-              <Copy className="size-3.5" />
+              <Copy className="size-3" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDelete?.() }}
-              className="pointer-events-auto size-6 rounded-md hover:bg-destructive/15 flex items-center justify-center text-muted-foreground/40 hover:text-destructive transition-all duration-150"
+              className="size-5 rounded hover:bg-destructive/15 flex items-center justify-center text-muted-foreground/40 hover:text-destructive"
               title="删除板块"
             >
-              <Trash2 className="size-3.5" />
+              <Trash2 className="size-3" />
             </button>
           </div>
 
@@ -467,11 +458,10 @@ function ItemDraggableRow({
     >
       <button
         onClick={onClick}
-        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-left text-muted-foreground/60 hover:text-foreground hover:bg-secondary/50 hover:shadow-sm transition-all duration-150 group"
+        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-left text-muted-foreground/60 hover:text-foreground hover:bg-secondary/50 transition-all duration-150 group"
       >
-          <div className="size-1.5 rounded-full bg-muted-foreground/20 shrink-0 group-hover:bg-accent/50 transition-colors" />
-          <Icon className="size-3.5 shrink-0 text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />
-          <span className="flex-1 truncate font-medium text-foreground/70 group-hover:text-foreground/90 transition-colors">{label}</span>
+          <Icon className="size-3 shrink-0 text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />
+          <span className="flex-1 truncate text-foreground/70 group-hover:text-foreground/90 transition-colors">{label}</span>
           {meta && (
             <span className="text-[10px] text-muted-foreground/35 truncate max-w-[100px] shrink-0 font-mono tabular-nums">
               {meta}
@@ -484,10 +474,10 @@ function ItemDraggableRow({
           )}
           <button
             onClick={(e) => { e.stopPropagation(); onDelete?.() }}
-            className="opacity-0 group-hover:opacity-100 size-5 rounded-md hover:bg-destructive/15 flex items-center justify-center text-muted-foreground/30 hover:text-destructive transition-all duration-150 shrink-0"
+            className="opacity-0 group-hover:opacity-100 size-4 rounded hover:bg-destructive/15 flex items-center justify-center text-muted-foreground/30 hover:text-destructive transition-all shrink-0"
             title="删除"
           >
-            <X className="size-3" />
+            <X className="size-2.5" />
           </button>
         </button>
     </div>
@@ -632,7 +622,7 @@ export function SectionOutline() {
   if (!resume) return null
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-b from-background via-background to-secondary/10 select-none text-xs">
+    <div className="h-full flex flex-col bg-secondary/5 select-none text-xs">
       {/* ═══ 基本信息概要 ═══ */}
       <BasicInfoCard sections={sections} resume={resume} />
 
@@ -712,7 +702,7 @@ export function SectionOutline() {
                           "overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
                           isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0",
                         )}>
-                          <ul className="ml-7 space-y-0.5 mt-1 mb-0.5 border-l border-border/15 pl-3 ml-8">
+                          <ul className="ml-9 space-y-0.5 mt-0.5 mb-0.5 border-l border-border/10 pl-3">
                             {(section as { items: Record<string, unknown>[] }).items.map((item, itemIdx) => {
                               const { label, sublabel } = getItemLabel(section.kind, item)
                               const ItemIcon = ITEM_ICON[section.kind] ?? FileText
@@ -758,24 +748,24 @@ export function SectionOutline() {
       {/* AI 教练入口 - 固定在底部 */}
       {sectionIndices.length > 0 && (
         <div className="shrink-0 px-3 pb-3 pt-1.5">
-          <div className="rounded-xl bg-gradient-to-br from-accent/[0.07] via-accent/[0.03] to-transparent border border-accent/10 shadow-sm px-3.5 py-3">
+          <div className="rounded-lg border border-border/10 bg-background/60 px-3 py-2.5">
             <div className="flex items-start gap-2.5">
-              <div className="size-8 rounded-xl bg-gradient-to-br from-accent/15 to-accent/5 flex items-center justify-center shrink-0 shadow-sm ring-1 ring-accent/10">
-                <Sparkles className="size-4 text-accent" />
+              <div className="size-7 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
+                <Sparkles className="size-3.5 text-accent" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-semibold text-foreground/90 mb-0.5">AI 教练</div>
-                <div className="text-[11px] text-muted-foreground/60 leading-relaxed">
-                  深度分析 · 针对性改写 · 优化建议
+                <div className="text-xs font-medium text-foreground/80 mb-0.5">AI 教练</div>
+                <div className="text-[10px] text-muted-foreground/50 leading-relaxed">
+                  深度分析 · 改写 · 优化
                 </div>
-                <div className="flex items-center gap-2.5 mt-2">
+                <div className="flex items-center gap-2 mt-2">
                   <button
                     onClick={(e) => { e.stopPropagation(); runAuditHandler() }}
-                    className="text-[10px] font-medium text-accent/70 hover:text-accent bg-accent/8 hover:bg-accent/15 px-2 py-1 rounded-md transition-all duration-150"
+                    className="text-[10px] text-accent/60 hover:text-accent transition-colors"
                   >
                     立即体检
                   </button>
-                  <span className="text-[10px] font-medium text-muted-foreground/40 bg-muted-foreground/5 px-2 py-1 rounded-md">⌘.</span>
+                  <span className="text-[10px] text-muted-foreground/30 bg-muted-foreground/8 px-1.5 py-0.5 rounded">⌘.</span>
                   {lastAuditedAt && (
                     <span className="text-[10px] text-muted-foreground/30">
                       {timeAgo}体检
@@ -814,7 +804,7 @@ function BasicInfoCard({ sections, resume }: { sections: readonly ResumeSection[
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {fields.name && (
-            <span className="size-7 rounded-xl bg-gradient-to-br from-accent/20 to-accent/5 text-accent flex items-center justify-center text-xs font-bold shrink-0 shadow-sm ring-1 ring-accent/10 transition-all duration-200 group-hover:shadow-md group-hover:ring-accent/20">
+            <span className="size-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center text-xs font-semibold shrink-0">
               {fields.name.charAt(0)}
             </span>
           )}
@@ -829,32 +819,29 @@ function BasicInfoCard({ sections, resume }: { sections: readonly ResumeSection[
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
           {/* 健康评分微条 */}
-          <div className="flex items-center gap-1.5">
-            <div className="w-10 h-1.5 bg-border/15 rounded-full overflow-hidden shadow-inner">
+            <div className="w-10 h-1 bg-border/10 rounded-full overflow-hidden">
               <div
                 className={cn(
-                  "h-full rounded-full transition-all duration-700 ease-out shadow-sm",
-                  health >= 80 ? "bg-gradient-to-r from-emerald-400 to-emerald-500" : health >= 50 ? "bg-gradient-to-r from-amber-400 to-amber-500" : "bg-gradient-to-r from-red-400 to-red-500",
+                  "h-full rounded-full transition-all duration-700",
+                  health >= 80 ? "bg-emerald-400/70" : health >= 50 ? "bg-amber-400/70" : "bg-red-400/70",
                 )}
                 style={{ width: `${health}%` }}
               />
             </div>
-            <span className="font-mono tabular-nums text-[9px] font-semibold text-muted-foreground/40">{health}</span>
-          </div>
-          <ChevronRight className={cn("size-3 text-muted-foreground/25 transition-all duration-200", collapsed ? "rotate-90" : "group-hover:-rotate-90")} />
+          <ChevronRight className={cn("size-3 text-muted-foreground/30 transition-transform duration-200", collapsed && "rotate-90")} />
         </div>
       </button>
       {!collapsed && (
-        <div className="px-3 pb-2.5 space-y-1.5 text-[11px] text-muted-foreground/60 border-t border-border/10 pt-2 mt-0">
-          {fields.email && <div className="truncate hover:text-foreground/70 transition-colors flex items-center gap-1.5"><span className="size-1 rounded-full bg-muted-foreground/20 shrink-0" />{fields.email}</div>}
-          {fields.phone && <div className="truncate hover:text-foreground/70 transition-colors flex items-center gap-1.5"><span className="size-1 rounded-full bg-muted-foreground/20 shrink-0" />{fields.phone}</div>}
-          {fields.location && <div className="truncate hover:text-foreground/70 transition-colors flex items-center gap-1.5"><span className="size-1 rounded-full bg-muted-foreground/20 shrink-0" />{fields.location}</div>}
+        <div className="px-3 pb-2.5 space-y-1 text-[11px] text-muted-foreground/60">
+          {fields.email && <div className="truncate">{fields.email}</div>}
+          {fields.phone && <div className="truncate">{fields.phone}</div>}
+          {fields.location && <div className="truncate">{fields.location}</div>}
           {fields.links && fields.links.length > 0 && (
-            <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 mt-0.5">
+            <div className="flex flex-wrap gap-x-2 mt-0.5">
               {fields.links.slice(0, 2).map((link, i) => (
-                <span key={i} className="truncate max-w-[130px] text-accent/50 hover:text-accent/80 transition-colors text-[10px]">{link.label || link.url}</span>
+                <span key={i} className="truncate max-w-[130px] text-accent/60 text-[10px]">{link.label || link.url}</span>
               ))}
-              {fields.links.length > 2 && <span className="text-muted-foreground/30 text-[10px]">+{fields.links.length - 2}</span>}
+              {fields.links.length > 2 && <span className="text-muted-foreground/40 text-[10px]">+{fields.links.length - 2}</span>}
             </div>
           )}
         </div>
